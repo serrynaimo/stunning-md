@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Themes are chosen by look and feel, not by subject.** The classifier is told each theme's colours, type and mood, and asked which has the feeling of the page: a page on mulled wine can be `rose`, one on smoked brisket `espresso`. A theme is accepted from a probability of 0.15, since moods overlap and the votes are spread. Keywords no longer add to the classifier's vote; they still choose the theme where there is no classifier, or where no theme stands out.
+- A `choice` question to the classifier can carry `instructions`.
+
+### Removed
+
+- `judgeDocument`: the `themeHint` option.
+
 ## 0.2.2
 
 No prop or export was removed or renamed.

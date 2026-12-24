@@ -7,7 +7,7 @@ import type { DocumentPlan, Judgements, PaletteId, VizKind } from "./types"
  * a `state` (the text to judge) and named questions, each answered independently.
  */
 export type ClassifierQuestion =
-  | { type: "choice"; criteria: Record<string, string> }
+  | { type: "choice"; instructions?: string; criteria: Record<string, string> }
   | { type: "noul"; criteria: { true: string; false: string } }
   | { type: "score"; criteria: string[] }
 
@@ -89,14 +89,19 @@ export function documentDigest(plan: DocumentPlan, prose: string): string {
     .join("\n")
 }
 
-/** How much probability a keyword match is worth when weighing the classifier's theme options. */
-const HINT_WEIGHT = 0.25
+/** Asked with the themes' looks: without it, a plainly written page is matched by its tone instead of by what it is about. */
+const THEME_INSTRUCTIONS =
+  "Picture what this page is about: the place, people or things in it, and the feeling they give off. Ignore how plainly it is written. Which look has that same feeling?"
+
+/**
+ * The least probability a theme is accepted at. Moods overlap more than subjects do,
+ * so the votes are spread: this is three times what each of 21 themes gets by chance.
+ */
+const THEME_CONFIDENCE = 0.15
 
 export type JudgeOptions = {
-  /** Minimum score before the classifier's theme is accepted over the keyword guess. */
+  /** Minimum probability before the classifier's theme is accepted over the keyword guess. Default 0.15. */
   confidence?: number
-  /** The theme the document's own keywords point to, if any (see `matchTheme`). */
-  themeHint?: PaletteId
   /** Leave the theme question out — for a document whose theme is already settled. */
   skipTheme?: boolean
   /** Ask the theme question and nothing else. */
@@ -132,7 +137,7 @@ export async function judgeDocument(
   classify: Classify,
   options: JudgeOptions = {},
 ): Promise<Judgements> {
-  const threshold = options.confidence ?? 0.4
+  const threshold = options.confidence ?? THEME_CONFIDENCE
   const judgements: Judgements = {}
   // A few requests at a time, in order, so small classifier deployments are not
   // flooded by a document full of tables.
@@ -152,25 +157,21 @@ export async function judgeDocument(
     )
   }
 
-  // One question settles the whole look. Each option spells out the theme's
-  // colours and typefaces as well as the content it suits.
+  // One question settles the whole look. Each option is described by its colours,
+  // its type and its mood; the subject of the document counts only through the
+  // feeling it gives off, so the document's keywords have no say here.
   if (!options.skipTheme) attempt(
     "theme",
     {
       state: documentDigest(plan, prose) + (options.context ? `\nWritten in answer to: ${options.context.replace(/\s+/g, " ").slice(0, 300)}` : ""),
-      questions: { theme: { type: "choice", criteria: Object.fromEntries(themeList.map((t) => [t.id, describeTheme(t)])) } },
+      questions: { theme: { type: "choice", instructions: THEME_INSTRUCTIONS, criteria: Object.fromEntries(themeList.map((t) => [t.id, describeTheme(t)])) } },
     },
     ({ theme }) => {
       if (theme?.type !== "choice") return
-      // The document's own vocabulary counts as evidence too: it settles close
-      // calls, but cannot overturn a classifier that is sure of itself.
       const odds: Record<string, number> = theme.probabilities ?? { [theme.choice]: theme.confidence }
       let best = ""
       let bestScore = 0
-      for (const id of Object.keys(odds)) {
-        const score = odds[id] + (id === options.themeHint ? HINT_WEIGHT : 0)
-        if (id in themes && score > bestScore) [best, bestScore] = [id, score]
-      }
+      for (const id of Object.keys(odds)) if (id in themes && odds[id] > bestScore) [best, bestScore] = [id, odds[id]]
       if (!best || bestScore < threshold) return
       const chosen = themes[best as PaletteId]
       judgements.theme = { palette: chosen.id, fonts: chosen.fonts, formality: chosen.formality }

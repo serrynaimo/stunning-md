@@ -76,14 +76,15 @@ it("themes do not all open the same way, or sit on the same near-white page", ()
   expect(pale.length).toBeLessThan(themeList.length / 3)
 })
 
-it("every theme names a typeface pairing, belongs to a topic, and tells the classifier its subjects alone", () => {
+it("every theme names a typeface pairing, belongs to a topic, and tells the classifier its look and its mood", () => {
   for (const theme of themeList) {
     expect(fontPairings[theme.fonts], theme.id).toBeDefined()
     expect(themeTopics.map((topic) => topic.id), theme.id).toContain(theme.topic)
     expect(describeTheme(theme)).toBe(theme.description)
-    expect(describeTheme(theme)).not.toContain(theme.look)
+    // Colours and type, then the mood in a few words.
+    expect(describeTheme(theme), theme.id).toMatch(/^[^;]+; [^;,]+, [^;,]+, [^;]+$/)
   }
   // Latency grows with the total length of what the classifier reads.
-  expect(themeList.reduce((sum, theme) => sum + describeTheme(theme).length, 0)).toBeLessThan(1300)
+  expect(themeList.reduce((sum, theme) => sum + describeTheme(theme).length, 0)).toBeLessThan(1350)
   for (const topic of themeTopics) expect(themeList.some((theme) => theme.topic === topic.id), topic.id).toBe(true)
 })

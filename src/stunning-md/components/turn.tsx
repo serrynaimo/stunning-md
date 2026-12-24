@@ -119,9 +119,6 @@ const NONE: string[] = []
 /** Longest a chat answer waits for the classifier's choice of theme before going ahead, in ms. */
 const THEME_PATIENCE = 5000
 
-/** The score at which the classifier's theme is accepted for an opening that gives no hint of its own. */
-const SEED_CONFIDENCE = 0.22
-
 /** How long the request shown in place of an answer takes to fade once the answer starts, in ms. */
 const ASKED_FADE = 450
 
@@ -224,7 +221,6 @@ export function TurnView({
     const structural = planDocument({ root: parsed.root, frontmatter: parsed.frontmatter, images, idPrefix: prefix })
     judgeDocument(structural, prose, classifier, {
       signal: abort.signal,
-      themeHint: keywordTheme ?? undefined,
       skipTheme: lockTheme || !autoTheme,
       onProgress: (progress) => {
         setJudged(progress.judgements)
@@ -236,7 +232,7 @@ export function TurnView({
       setPending([])
     })
     return () => abort.abort()
-  }, [images, classifier, parsed, prose, keywordTheme, prefix, hasText, lockTheme, autoTheme, awaitingTheme])
+  }, [images, classifier, parsed, prose, prefix, hasText, lockTheme, autoTheme, awaitingTheme])
 
   const plan = useMemo(
     () =>
@@ -284,10 +280,6 @@ export function TurnView({
     const opening = parseMarkdown(seed)
     judgeDocument(planDocument({ root: opening.root, frontmatter: opening.frontmatter, idPrefix: prefix }), proseOf(opening.root), classifier, {
       themeOnly: true,
-      themeHint: seedTheme.palette === "paper" ? undefined : seedTheme.palette,
-      // An opening is short and often has no telling words of its own; with nothing
-      // else to go on, the classifier's leading choice is taken on less certainty.
-      confidence: seedTheme.palette === "paper" ? SEED_CONFIDENCE : undefined,
       context: themeContext,
     }).then(
       (judgement) => settle({ ...seedTheme, ...judgement.theme }),

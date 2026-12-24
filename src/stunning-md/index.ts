@@ -23,7 +23,8 @@ export {
 export {
   themes,
   themeList,
-  themeTopics,
+  themeMoods,
+  findTheme,
   fontPairings,
   fontPairingList,
   guessTheme,
@@ -34,7 +35,8 @@ export {
   type Theme,
   type FontPairing,
   type HeroTone,
-  type ThemeTopic,
+  type ThemeMood,
+  type ThemeForm,
   type PaletteTokens,
 } from "./theme/themes"
 

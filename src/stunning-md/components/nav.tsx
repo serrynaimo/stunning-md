@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
-import { themeList, themeTopics } from "../theme/themes"
+import { themeList, themeMoods } from "../theme/themes"
 import type { Appearance, PaletteId } from "../types"
 import { useStunning } from "./context"
 
@@ -266,28 +266,29 @@ export function Nav({
               <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Choose theme" title="Theme" />}>
                 <PaletteIcon />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" style={portal.style} className={cn(portal.className, "max-h-[min(34rem,var(--available-height))] w-56 overflow-y-auto")}>
+              <DropdownMenuContent align="end" style={portal.style} className={cn(portal.className, "max-h-[min(52rem,var(--available-height))] w-72 overflow-y-auto")}>
                 <DropdownMenuGroup>
                   <DropdownMenuCheckboxItem checked={autoTheme} onCheckedChange={(checked) => onAutoTheme(checked)} title="Choose a theme to suit each document and answer">
                     Match the content
                   </DropdownMenuCheckboxItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                {/* Arranged by subject, so a theme is found by what the document is about. */}
-                {themeTopics.map((topic) => (
-                  <DropdownMenuGroup key={topic.id}>
-                    <DropdownMenuLabel>{topic.name}</DropdownMenuLabel>
+                {/* Arranged by how they feel, each with its feeling beside it: that is what a reader is looking for. */}
+                {themeMoods.map((mood) => (
+                  <DropdownMenuGroup key={mood.id}>
+                    <DropdownMenuLabel>{mood.name}</DropdownMenuLabel>
                     {themeList
-                      .filter((item) => item.topic === topic.id)
+                      .filter((item) => item.mood === mood.id)
                       .map((item) => (
-                        <DropdownMenuItem key={item.id} onClick={() => onPalette(item.id)}>
+                        <DropdownMenuItem key={item.id} onClick={() => onPalette(item.id)} title={item.look}>
                           <span
                             aria-hidden
                             className="size-4 shrink-0 rounded-full ring-1 ring-foreground/15"
                             style={{ background: `linear-gradient(135deg, ${item[appearance].bg} 50%, ${item[appearance].accent} 50%)` }}
                           />
-                          {item.name}
-                          {item.id === theme.palette && <CheckIcon className="ml-auto" />}
+                          <span className="shrink-0">{item.name}</span>
+                          <span className="ml-auto truncate text-xs text-muted-foreground">{item.feel}</span>
+                          {item.id === theme.palette && <CheckIcon />}
                         </DropdownMenuItem>
                       ))}
                   </DropdownMenuGroup>

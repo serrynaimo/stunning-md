@@ -1,6 +1,7 @@
 "use client"
 
 import { themes } from "../theme/themes"
+import { titleStyle } from "../theme/title"
 import type { DocumentPlan } from "../types"
 import { useStunning } from "./context"
 import { Inline, safeUrl } from "./flow"
@@ -38,7 +39,7 @@ export function HeroView({ plan, id = "top" }: { plan: DocumentPlan; id?: string
       {hero.variant === "logo" && hero.image && <Picture image={hero.image} eager className="smd-hero-logo" />}
       {hero.eyebrow && <p className="smd-eyebrow">{hero.eyebrow}</p>}
       {hero.titleText && (
-        <h1 className="smd-display">
+        <h1 className="smd-display" style={titleStyle(hero.titleText)}>
           <Inline nodes={hero.title} />
         </h1>
       )}
@@ -52,12 +53,16 @@ export function HeroView({ plan, id = "top" }: { plan: DocumentPlan; id?: string
     </div>
   )
 
+  // A cover is for a hero led by its text; a photograph is its own cover, and a logo is drawn for the page behind it.
+  const covered = hero.variant === "plain" || hero.variant === "figure"
+  const look = themes[theme.palette]
+
   return (
     <header
       className="smd-hero"
       data-variant={hero.variant}
-      // A cover is for a hero led by its text; a photograph is its own cover, and a logo is drawn for the page behind it.
-      data-tone={hero.variant === "plain" || hero.variant === "figure" ? themes[theme.palette].hero : undefined}
+      data-tone={covered ? look.hero : undefined}
+      data-cover={covered ? look.form.cover : undefined}
       id={id}
     >
       {hero.variant === "banner" && hero.image && (

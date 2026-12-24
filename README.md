@@ -255,7 +255,7 @@ The rest of markdown works as you would expect: GFM tables, task lists, striketh
 
 A hero is only built when there is something to build it from: a title, or a leading image large or logo-like enough to carry one. A document that opens with plain paragraphs simply starts with its text.
 
-Readers stay in control. A three-position switch in the top bar moves between the markdown text, a plain conventional rendering, and the designed page; with `editable`, the text can be changed there and is laid out afresh on switching back. A theme picker — arranged by subject, with a switch for whether themes should match the content at all — and a light/dark switch sit beside it, each section has a `⋯` menu offering only the layouts its content can fill, and each chart can be switched between the forms its data supports. `controls={false}` hides all of these.
+Readers stay in control. A three-position switch in the top bar moves between the markdown text, a plain conventional rendering, and the designed page; with `editable`, the text can be changed there and is laid out afresh on switching back. A theme picker — arranged by mood, each theme with its feeling beside its name, and a switch for whether themes should match the content at all — and a light/dark switch sit beside it, each section has a `⋯` menu offering only the layouts its content can fill, and each chart can be switched between the forms its data supports. `controls={false}` hides all of these.
 
 ## How decisions are made
 
@@ -276,22 +276,35 @@ Chart forms follow a few fixed rules: one unit per axis (columns with different 
 
 ## Themes
 
-There are 21 themes, each a complete look — light and dark colours, a typeface pairing and a corner style:
+There are 21 themes, each a complete look. The name is what readers pick it by; the id is what goes into `theme.palette`. Frontmatter takes either: `theme: midnight` or `theme: Night Sky`.
 
-`paper` · `ink` · `ocean` · `forest` · `sunset` · `violet` · `terminal` · `chambers` · `academia` · `blueprint` · `midnight` · `rose` · `sand` · `citrus` · `crimson` · `slate` · `lagoon` · `plum` · `poster` · `espresso` · `console`
+| Mood | Themes |
+| --- | --- |
+| Calm | **Stark** `ink` · **Woodland** `forest` · **Quiet Stone** `sand` · **Lagoon** `lagoon` |
+| Warm | **Old Letters** `paper` · **Golden Hour** `sunset` · **Candlelight** `rose` · **Dark Roast** `espresso` |
+| Crisp | **Boardroom** `ocean` · **Control Room** `terminal` · **Blueprint** `blueprint` · **Heavy Duty** `slate` |
+| Grand | **Ceremony** `chambers` · **Old Library** `academia` · **Velvet** `plum` |
+| Bold | **Ultraviolet** `violet` · **Confetti** `citrus` · **Front Page** `crimson` · **Billboard** `poster` |
+| After dark | **Night Sky** `midnight` · **Hacker** `console` |
 
-The themes are meant to look unlike one another. Pages are coloured rather than tinted — a sunny yellow, an aqua, a blueprint blue, a wine red at night — with cards a clear step lighter or darker than the page. And a hero led by its text opens one of three ways, set per theme as `hero`: `wash` (a soft glow of the accent on the page), `block` (a cover in the accent colour) or `ink` (a cover in the theme's darkest tone, the page's colours reversed). A hero with a photograph or a logo keeps the page as it is.
+Two themes never share a page with the colours changed. Beside its light and dark colours and a typeface pairing of its own, each has a `form`: what the page is made of (paper, graph paper, a starry sky), what is drawn on its cover (hills, a velvet curtain, a front page), how headings, cards, quotations, tables and list markers are treated, whether text runs in one narrow column or beside its headings, and how much air there is between sections. Each value names a block of rules in `looks.css`, written against the theme's variables, so a new theme can reuse any of them. What is drawn stays plain — a few large shapes, light, a texture — so that the words are what is looked at.
 
-About half the themes also carry a second colour (`highlight`) — amber beside corporate blue, lime beside purple, coral beside teal. It runs through the page in small things, so that it never turns up just once: a stripe under the cover, a short rule over every section heading, the reading progress in the bar. Quotations are set in it — a band across the page for one that is a section of its own, a block for one inside an article. Themes without a second colour reverse into ink for those instead.
+Titles are as large as their length allows: a few words are set big, and a long title gets smaller until it fills two to four lines of its column, with its longest word always on one line.
 
-There are also 14 typeface pairings (`editorial`, `modern`, `technical`, `elegant`, `friendly`, `classic`, `scholarly`, `geometric`, `luxe`, `rounded`, `gazette`, `slab`, `poster`, `mono`), loaded from Google Fonts.
+A hero led by its text takes its colours one of three ways, set as `hero`: `wash` (the page's own), `block` (the accent, or a `cover` colour kept for it) or `ink` (the theme's darkest tone, the page's colours reversed). A hero with a photograph or a logo keeps the page as it is.
+
+The two after-dark themes are `night` themes: a starlit sky or a phosphor screen only exists in the dark, so they are dark pages in light mode too, a shade lighter than at night. Every other theme follows the reader's setting.
+
+About half the themes also carry a second colour (`highlight`): amber beside corporate blue, lime beside purple, coral beside teal. It runs through the page in small things, such as the marks over headings and the reading progress in the bar, and a quotation that is a section of its own is a band of it (in Lagoon and Night Sky, where that much of it would break the mood, a band of the cover's colours). Themes without one reverse into ink there instead.
+
+Every theme has its own of the 27 typeface pairings, loaded from Google Fonts; `fonts` can be set to any of them.
 
 Charts follow the theme too:
 
-- **Colours** — each theme's series colours are grown from its accent. The accent leads; every further colour is the candidate that stays furthest from those before it, at the accent's own intensity, so a muted theme gets muted charts and a vivid one vivid charts. Every palette must keep neighbouring series apart for readers with red-green colour-vision deficiency as well as full colour vision, sit inside a legible lightness band, and hold 3:1 contrast against the page — a unit test enforces this for all 21 themes in both modes.
+- **Colours** — each theme's series colours are grown from its accent. The accent leads; every further colour is the candidate that stays furthest from those before it, at the accent's own intensity, so a muted theme gets muted charts and a vivid one vivid charts. Every palette must keep neighbouring series apart for readers with red-green colour-vision deficiency as well as full colour vision, sit inside a legible lightness band, and hold 3:1 contrast against what the chart is drawn on — a unit test enforces this for all 21 themes in both modes.
 - **Drawing style** — each theme names one of four chart styles: `linework` (monochrome ink with dashes and hatching, monospaced labels), `instrument` (rounded, saturated marks on a dotted grid), `soft` (gradients and depth) or `flat` (plain solid colour).
 
-Themes are defined in `src/stunning-md/theme/themes.ts`, and fall into six families by subject — writing, business and official, technology, places and lifestyle, nature and health, culture and play — which is how the picker arranges them. A theme's `description` — its colours, its type and its mood in a few words — is all the classifier reads when choosing, so adding a theme means adding one entry there. Name no subjects, and prefer words for a place or a feeling: ones that describe plain writing, such as "precise" or "formal", draw in every matter-of-fact page. Keep it short — classifier latency grows with the total length of these strings.
+Themes are defined in `src/stunning-md/theme/themes.ts`, and fall into six moods, which is how the picker arranges them. A theme's `description` — its colours, its type and its mood in a few words — is all the classifier reads when choosing, so adding a theme means adding one entry there. Name no subjects, and prefer words for a place or a feeling: ones that describe plain writing, such as "precise" or "formal", draw in every matter-of-fact page. Keep it short — classifier latency grows with the total length of these strings.
 
 Themes are applied as CSS variables scoped to the component, so the page around it is unaffected.
 
@@ -346,7 +359,7 @@ src/stunning-md/          the library
   analyze/                layout planning, table inference, image probing
   classifier.ts           questions, client, applying answers
   chat.ts                 chat client, and sorting a reply into commentary and content
-  theme/                  palettes, typefaces, chart colours and styles
+  theme/                  palettes, typefaces, chart colours and styles; looks.css, what each theme does with the page
   components/             React rendering
   stunning.css            typography and layouts, scoped to .smd
   package.css             entry for the stylesheet shipped to npm

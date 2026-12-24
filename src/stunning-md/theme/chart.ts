@@ -1,7 +1,7 @@
 import { createTheme, type ChartTheme, type ChartThemeTokens, type ThemeId } from "generative-charts"
 import type { Appearance, ThemeChoice } from "../types"
 import { checkPalette, contrast, cvdDistance, deltaE, fromOklch, PALETTE_RULES, toOklch } from "./color"
-import { fontPairings, themes, type ChartStyle, type PaletteTokens } from "./themes"
+import { fontPairings, plotGround, schemeOf, themes, type ChartStyle, type PaletteTokens } from "./themes"
 
 /**
  * The fallback series colours: a fixed order of eight hues known to keep
@@ -100,9 +100,9 @@ const FAMILY: Record<ChartStyle, ThemeId | null> = {
   flat: null,
 }
 
-function tokens(palette: PaletteTokens, mode: Appearance, style: ChartStyle, formality: number, fontFamily: string): Partial<ChartThemeTokens> {
-  const mix = (amount: number) => `color-mix(in oklab, ${palette.fg} ${amount}%, ${palette.bg})`
-  const series = seriesColors(palette.accent, palette.bg, mode)
+function tokens(palette: PaletteTokens, ground: string, mode: Appearance, style: ChartStyle, formality: number, fontFamily: string): Partial<ChartThemeTokens> {
+  const mix = (amount: number) => `color-mix(in oklab, ${palette.fg} ${amount}%, ${ground})`
+  const series = seriesColors(palette.accent, ground, mode)
   const lead = series[0]
   // Linework charts are drawn in ink: series alternate between solid and dashed
   // strokes, as in print, so the second tone only needs to mark the legend.
@@ -122,13 +122,13 @@ function tokens(palette: PaletteTokens, mode: Appearance, style: ChartStyle, for
     palette: style === "linework" ? ink : series,
     positive: style === "linework" ? palette.fg : lead,
     negative: style === "linework" ? palette.fg : mix(55),
-    lineUnderlay: palette.bg,
+    lineUnderlay: ground,
     areaStart: style === "linework" ? palette.fg : `color-mix(in oklab, ${lead} 38%, transparent)`,
-    areaEnd: style === "linework" ? palette.bg : `color-mix(in oklab, ${lead} 3%, transparent)`,
-    pointFill: palette.bg,
+    areaEnd: style === "linework" ? ground : `color-mix(in oklab, ${lead} 3%, transparent)`,
+    pointFill: ground,
     pointStroke: style === "linework" ? palette.fg : lead,
-    pointHalo: style === "linework" ? palette.bg : `color-mix(in oklab, ${lead} 20%, transparent)`,
-    markHighlight: style === "soft" ? "rgba(255,255,255,.5)" : style === "linework" ? palette.bg : "rgba(255,255,255,.14)",
+    pointHalo: style === "linework" ? ground : `color-mix(in oklab, ${lead} 20%, transparent)`,
+    markHighlight: style === "soft" ? "rgba(255,255,255,.5)" : style === "linework" ? ground : "rgba(255,255,255,.14)",
     markShadow:
       style === "soft"
         ? `0 10px 22px color-mix(in oklab, ${palette.fg} ${mode === "dark" ? 0 : 16}%, transparent)`
@@ -153,11 +153,13 @@ export function chartThemeFor(choice: ThemeChoice): ChartTheme {
   const fonts = fontPairings[choice.fonts]
   const family = FAMILY[theme.chart]
   const font = theme.chart === "linework" ? fonts.mono : fonts.body
+  const inMode = (appearance: Appearance) =>
+    tokens(theme[appearance], plotGround(theme.id, appearance), schemeOf(theme.id, appearance), theme.chart, choice.formality, font)
   return createTheme(family ?? "airform", {
     // A family's distinctive rendering is keyed on its id; any other id draws plainly.
     id: family ?? `stunning-${choice.palette}`,
     name: theme.name,
-    light: tokens(theme.light, "light", theme.chart, choice.formality, font),
-    dark: tokens(theme.dark, "dark", theme.chart, choice.formality, font),
+    light: inMode("light"),
+    dark: inMode("dark"),
   })
 }

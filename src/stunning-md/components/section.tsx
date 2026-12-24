@@ -4,6 +4,7 @@ import { CheckIcon, EllipsisIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
+import { headingStyle } from "../theme/title"
 import type { Section, SectionLayout } from "../types"
 import { Blocks } from "./blocks"
 import { useStunning } from "./context"
@@ -58,8 +59,10 @@ function LayoutMenu({ section }: { section: Section }) {
 export function SectionView({ section }: { section: Section }) {
   const { controls } = useStunning()
   const headingId = `${section.id}-title`
+  // Over a photograph or a quotation a heading is a caption, and goes without the theme's ornament.
+  const dressed = section.layout !== "quote" && section.layout !== "fullbleed"
   const heading = section.titleText ? (
-    <h2 id={headingId} className="smd-h2">
+    <h2 id={headingId} className="smd-h2" data-dressed={dressed ? "" : undefined} style={headingStyle(section.titleText)}>
       <Inline nodes={section.title} />
     </h2>
   ) : null

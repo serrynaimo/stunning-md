@@ -1,0 +1,1878 @@
+/*
+ * stunning-md — what a theme does with the page beyond colour and type.
+ *
+ * A theme's `form` (theme/themes.ts) names one treatment for each part of the
+ * page: its ground, cover, headings, cards, quotations, tables, list markers and
+ * spacing. Each name is an attribute on the turn and a block of rules here.
+ * Colours always come from the theme's variables, so a treatment can be given to
+ * any theme; drawings are used as masks for the same reason.
+ */
+
+@layer components {
+
+/* --- Drawings ----------------------------------------------------------------- */
+
+.smd {
+  --smd-art-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.22 0 0 0 0 0.1 0 0 0 0.5 -0.210'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  --smd-art-fibre-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.92 0 0 0 0 0.8 0 0 0 0.2 -0.084'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  --smd-art-kraft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.17 0 0 0 0 0.05 0 0 0 0.42 -0.176'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E");
+  --smd-art-kraft-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.8 0 0 0 0 0.55 0 0 0 0.15 -0.063'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E");
+  --smd-art-stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 620' width='620' height='620'%3E%3Ccircle cx='201' cy='94' r='1.35' fill='%23fff' opacity='0.82'/%3E%3Ccircle cx='58' cy='361' r='1.61' fill='%23fff' opacity='0.28'/%3E%3Ccircle cx='269' cy='43' r='0.79' fill='%23ffd9f3' opacity='0.29'/%3E%3Ccircle cx='351' cy='587' r='1.33' fill='%23fff' opacity='0.65'/%3E%3Ccircle cx='246' cy='605' r='0.75' fill='%23fff' opacity='0.45'/%3E%3Ccircle cx='89' cy='73' r='1.01' fill='%23fff' opacity='0.32'/%3E%3Ccircle cx='354' cy='116' r='0.80' fill='%23fff' opacity='0.65'/%3E%3Ccircle cx='384' cy='308' r='1.23' fill='%23cfe9ff' opacity='0.58'/%3E%3Ccircle cx='573' cy='224' r='0.95' fill='%23fff' opacity='0.74'/%3E%3Ccircle cx='151' cy='356' r='1.23' fill='%23cfe9ff' opacity='0.76'/%3E%3Ccircle cx='179' cy='608' r='0.82' fill='%23ffd9f3' opacity='0.37'/%3E%3Ccircle cx='212' cy='579' r='1.12' fill='%23fff' opacity='0.79'/%3E%3Ccircle cx='355' cy='543' r='1.01' fill='%23cfe9ff' opacity='0.67'/%3E%3Ccircle cx='360' cy='283' r='1.54' fill='%23cfe9ff' opacity='0.58'/%3E%3Ccircle cx='412' cy='38' r='1.40' fill='%23ffd9f3' opacity='0.45'/%3E%3Ccircle cx='239' cy='415' r='0.72' fill='%23ffd9f3' opacity='0.50'/%3E%3Ccircle cx='379' cy='306' r='0.92' fill='%23cfe9ff' opacity='0.34'/%3E%3Ccircle cx='154' cy='242' r='1.57' fill='%23fff' opacity='0.37'/%3E%3Ccircle cx='249' cy='172' r='0.84' fill='%23ffd9f3' opacity='0.85'/%3E%3Ccircle cx='173' cy='257' r='1.06' fill='%23ffd9f3' opacity='0.92'/%3E%3Ccircle cx='94' cy='109' r='0.93' fill='%23fff' opacity='0.26'/%3E%3Ccircle cx='515' cy='113' r='0.98' fill='%23fff' opacity='0.54'/%3E%3Ccircle cx='229' cy='351' r='1.65' fill='%23fff' opacity='0.57'/%3E%3Ccircle cx='540' cy='590' r='1.38' fill='%23ffd9f3' opacity='0.53'/%3E%3Ccircle cx='244' cy='299' r='1.10' fill='%23fff' opacity='0.30'/%3E%3Ccircle cx='129' cy='101' r='1.04' fill='%23fff' opacity='0.32'/%3E%3Ccircle cx='351' cy='333' r='1.65' fill='%23fff' opacity='0.30'/%3E%3Ccircle cx='129' cy='233' r='1.33' fill='%23cfe9ff' opacity='0.67'/%3E%3Ccircle cx='294' cy='72' r='1.19' fill='%23ffd9f3' opacity='0.59'/%3E%3Ccircle cx='193' cy='89' r='1.45' fill='%23cfe9ff' opacity='0.59'/%3E%3Ccircle cx='429' cy='320' r='0.91' fill='%23cfe9ff' opacity='0.35'/%3E%3Ccircle cx='337' cy='17' r='1.23' fill='%23fff' opacity='0.74'/%3E%3Ccircle cx='162' cy='227' r='0.87' fill='%23fff' opacity='0.62'/%3E%3Ccircle cx='483' cy='204' r='0.92' fill='%23fff' opacity='0.81'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 410 410' width='410' height='410'%3E%3Ccircle cx='336' cy='303' r='0.45' fill='%23ffd9f3' opacity='0.50'/%3E%3Ccircle cx='12' cy='11' r='0.48' fill='%23cfe9ff' opacity='0.39'/%3E%3Ccircle cx='248' cy='141' r='0.71' fill='%23cfe9ff' opacity='0.92'/%3E%3Ccircle cx='150' cy='90' r='0.45' fill='%23fff' opacity='0.49'/%3E%3Ccircle cx='198' cy='404' r='0.62' fill='%23fff' opacity='0.59'/%3E%3Ccircle cx='268' cy='328' r='0.39' fill='%23fff' opacity='0.89'/%3E%3Ccircle cx='321' cy='308' r='0.57' fill='%23fff' opacity='0.55'/%3E%3Ccircle cx='261' cy='36' r='0.78' fill='%23ffd9f3' opacity='0.57'/%3E%3Ccircle cx='305' cy='35' r='0.42' fill='%23fff' opacity='0.27'/%3E%3Ccircle cx='242' cy='191' r='0.65' fill='%23ffd9f3' opacity='0.71'/%3E%3Ccircle cx='144' cy='225' r='0.41' fill='%23fff' opacity='0.81'/%3E%3Ccircle cx='298' cy='42' r='0.69' fill='%23fff' opacity='0.55'/%3E%3Ccircle cx='357' cy='339' r='0.44' fill='%23cfe9ff' opacity='0.40'/%3E%3Ccircle cx='205' cy='313' r='0.50' fill='%23ffd9f3' opacity='0.83'/%3E%3Ccircle cx='25' cy='303' r='0.75' fill='%23ffd9f3' opacity='0.83'/%3E%3Ccircle cx='360' cy='54' r='0.42' fill='%23fff' opacity='0.86'/%3E%3Ccircle cx='318' cy='250' r='0.70' fill='%23fff' opacity='0.37'/%3E%3Ccircle cx='194' cy='297' r='0.60' fill='%23cfe9ff' opacity='0.73'/%3E%3Ccircle cx='218' cy='198' r='0.70' fill='%23fff' opacity='0.42'/%3E%3Ccircle cx='114' cy='317' r='0.58' fill='%23fff' opacity='0.78'/%3E%3Ccircle cx='374' cy='182' r='0.63' fill='%23fff' opacity='0.73'/%3E%3Ccircle cx='185' cy='219' r='0.57' fill='%23fff' opacity='0.74'/%3E%3Ccircle cx='359' cy='386' r='0.47' fill='%23fff' opacity='0.84'/%3E%3Ccircle cx='56' cy='50' r='0.55' fill='%23fff' opacity='0.72'/%3E%3Ccircle cx='176' cy='87' r='0.49' fill='%23fff' opacity='0.88'/%3E%3Ccircle cx='63' cy='294' r='0.65' fill='%23fff' opacity='0.43'/%3E%3Ccircle cx='56' cy='192' r='0.69' fill='%23fff' opacity='0.53'/%3E%3Ccircle cx='200' cy='406' r='0.72' fill='%23fff' opacity='0.74'/%3E%3Ccircle cx='408' cy='166' r='0.54' fill='%23cfe9ff' opacity='0.47'/%3E%3Ccircle cx='296' cy='8' r='0.60' fill='%23ffd9f3' opacity='0.74'/%3E%3Ccircle cx='158' cy='212' r='0.48' fill='%23fff' opacity='0.33'/%3E%3Ccircle cx='377' cy='94' r='0.74' fill='%23fff' opacity='0.44'/%3E%3Ccircle cx='16' cy='319' r='0.47' fill='%23fff' opacity='0.82'/%3E%3Ccircle cx='348' cy='277' r='0.78' fill='%23ffd9f3' opacity='0.35'/%3E%3Ccircle cx='377' cy='234' r='0.67' fill='%23fff' opacity='0.45'/%3E%3Ccircle cx='328' cy='75' r='0.75' fill='%23cfe9ff' opacity='0.91'/%3E%3Ccircle cx='260' cy='329' r='0.39' fill='%23fff' opacity='0.30'/%3E%3Ccircle cx='354' cy='186' r='0.50' fill='%23ffd9f3' opacity='0.90'/%3E%3Ccircle cx='110' cy='53' r='0.59' fill='%23fff' opacity='0.91'/%3E%3Ccircle cx='397' cy='107' r='0.43' fill='%23cfe9ff' opacity='0.69'/%3E%3Ccircle cx='218' cy='84' r='0.55' fill='%23fff' opacity='0.44'/%3E%3Ccircle cx='330' cy='408' r='0.37' fill='%23fff' opacity='0.76'/%3E%3Ccircle cx='226' cy='78' r='0.56' fill='%23ffd9f3' opacity='0.32'/%3E%3Ccircle cx='336' cy='177' r='0.57' fill='%23ffd9f3' opacity='0.93'/%3E%3Ccircle cx='126' cy='88' r='0.45' fill='%23fff' opacity='0.83'/%3E%3Ccircle cx='290' cy='261' r='0.53' fill='%23cfe9ff' opacity='0.94'/%3E%3Ccircle cx='343' cy='6' r='0.63' fill='%23cfe9ff' opacity='0.55'/%3E%3Ccircle cx='23' cy='273' r='0.52' fill='%23cfe9ff' opacity='0.67'/%3E%3Ccircle cx='284' cy='19' r='0.43' fill='%23cfe9ff' opacity='0.56'/%3E%3Ccircle cx='108' cy='394' r='0.79' fill='%23cfe9ff' opacity='0.42'/%3E%3Ccircle cx='396' cy='127' r='0.51' fill='%23fff' opacity='0.48'/%3E%3Ccircle cx='34' cy='114' r='0.65' fill='%23fff' opacity='0.60'/%3E%3Ccircle cx='2' cy='108' r='0.39' fill='%23ffd9f3' opacity='0.66'/%3E%3Ccircle cx='162' cy='123' r='0.63' fill='%23fff' opacity='0.66'/%3E%3Ccircle cx='217' cy='308' r='0.65' fill='%23ffd9f3' opacity='0.79'/%3E%3Ccircle cx='295' cy='203' r='0.48' fill='%23fff' opacity='0.28'/%3E%3Ccircle cx='342' cy='366' r='0.63' fill='%23fff' opacity='0.89'/%3E%3Ccircle cx='309' cy='233' r='0.72' fill='%23fff' opacity='0.83'/%3E%3Ccircle cx='239' cy='366' r='0.66' fill='%23fff' opacity='0.31'/%3E%3Ccircle cx='17' cy='261' r='0.78' fill='%23ffd9f3' opacity='0.84'/%3E%3C/svg%3E");
+  --smd-art-ornament: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20'%3E%3Cpath d='M0 10 78 9.2v1.6zM200 10l-78-.8v1.6zM100 1l8 9-8 9-8-9z'/%3E%3Ccircle cx='86' cy='10' r='2'/%3E%3Ccircle cx='114' cy='10' r='2'/%3E%3C/svg%3E");
+  --smd-art-hill-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320' preserveAspectRatio='none'%3E%3Cpath d='M0 170C150 60 330 40 520 130s330 110 520 0 290-80 400-40v230H0z'/%3E%3C/svg%3E");
+  --smd-art-hill-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320' preserveAspectRatio='none'%3E%3Cpath d='M0 230c220-90 380-60 560-10s420 40 560-40 240-60 320-30v170H0z'/%3E%3C/svg%3E");
+  --smd-art-hill-c: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320' preserveAspectRatio='none'%3E%3Cpath d='M0 270c180-50 420-60 700-10s520 30 740-40v100H0z'/%3E%3C/svg%3E");
+  --smd-art-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 160' preserveAspectRatio='none'%3E%3Cpath d='M0 70C180 10 360 10 540 60s360 60 540 10 270-40 360-10v100H0z'/%3E%3C/svg%3E");
+  --smd-art-wave-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 160' preserveAspectRatio='none'%3E%3Cpath d='M0 90c200 50 380 20 560-20s360-40 520 10 260 40 360 10v70H0z'/%3E%3C/svg%3E");
+  --smd-art-ripple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 14'%3E%3Cpath d='M2 8q7.5-8 15 0t15 0 15 0 15 0' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  --smd-art-sprig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M4 30C2 12 13 3 31 3c1 18-8 29-27 27z'/%3E%3C/svg%3E");
+  --smd-art-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12h17M13 5l7 7-7 7' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='square'/%3E%3C/svg%3E");
+  --smd-art-confetti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 420'%3E%3Ccircle cx='452' cy='120' r='92' fill='%238edcff'/%3E%3Crect x='262' y='58' width='96' height='96' rx='20' fill='%23ff6f97' transform='rotate(-14 310 106)'/%3E%3Cpath d='M190 330a78 78 0 0 1 156 0z' fill='%23fff6d6'/%3E%3Cpath d='M430 262l64 106H366z' fill='%23ffe066' stroke='%23ffe066' stroke-width='16' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --smd-art-quote: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 44'%3E%3Cpath d='M0 44V25C0 10 8 2 24 0v9c-7 2-10 6-10 12h10v23zM34 44V25C34 10 42 2 58 0v9c-7 2-10 6-10 12h10v23z'/%3E%3C/svg%3E");
+}
+
+/* --- Tint: the colour of a section set apart -------------------------------------- */
+
+/* A wash of the accent, unless that would turn to mud on the theme's page. */
+.smd-turn[data-cards="frame"] {
+  --smd-tint: color-mix(in oklab, var(--smd-highlight) 17%, transparent);
+}
+.smd-turn.dark[data-cards="frame"] {
+  --smd-tint: color-mix(in oklab, var(--smd-cover) 62%, transparent);
+}
+.smd-turn:is([data-cards="plate"], [data-cards="column"], [data-cards="block"], [data-cards="rule"]) {
+  --smd-tint: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+/* --- Pace: the air between sections --------------------------------------------- */
+
+.smd-turn[data-pace="close"] {
+  --smd-section-y: clamp(2.75rem, 5.5vw, 5rem);
+}
+.smd-turn[data-pace="open"] {
+  --smd-section-y: clamp(4.25rem, 10vw, 9rem);
+}
+/* Air separates sections well enough by itself where there is this much of it. */
+.smd-turn[data-pace="open"] .smd-section + .smd-section[data-tone="plain"]:not([data-layout="fullbleed"]) {
+  border-top-color: transparent;
+}
+
+/* --- Ground: what the page is made of ------------------------------------------- */
+
+.smd-turn[data-ground="fibre"] {
+  background-image: var(--smd-art-fibre);
+}
+.smd-turn.dark[data-ground="fibre"] {
+  background-image: var(--smd-art-fibre-dark);
+}
+.smd-turn[data-ground="kraft"] {
+  background-image: var(--smd-art-kraft);
+}
+.smd-turn.dark[data-ground="kraft"] {
+  background-image: var(--smd-art-kraft-dark);
+}
+.smd-turn[data-ground="dots"] {
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 17%, transparent) 0.0625rem, transparent 0.09rem);
+  background-size: 1.375rem 1.375rem;
+}
+.smd-turn[data-ground="polka"] {
+  background-image:
+    radial-gradient(circle, color-mix(in oklab, #fff 30%, transparent) 0.6rem, transparent 0.65rem),
+    radial-gradient(circle, color-mix(in oklab, #fff 30%, transparent) 0.6rem, transparent 0.65rem);
+  background-position: 0 0, 2.5rem 2.5rem;
+  background-size: 5rem 5rem;
+}
+.smd-turn.dark[data-ground="polka"] {
+  background-image:
+    radial-gradient(circle, color-mix(in oklab, var(--primary) 7%, transparent) 0.6rem, transparent 0.65rem),
+    radial-gradient(circle, color-mix(in oklab, var(--primary) 7%, transparent) 0.6rem, transparent 0.65rem);
+}
+.smd-turn[data-ground="grid"] {
+  --line: color-mix(in oklab, var(--primary) 9%, transparent);
+  --bold: color-mix(in oklab, var(--primary) 17%, transparent);
+  background-image:
+    linear-gradient(var(--bold) 1px, transparent 1px), linear-gradient(90deg, var(--bold) 1px, transparent 1px),
+    linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 7.5rem 7.5rem, 7.5rem 7.5rem, 1.5rem 1.5rem, 1.5rem 1.5rem;
+}
+.smd-turn[data-ground="glow"] {
+  --glow: var(--smd-highlight, var(--primary));
+  background-image:
+    radial-gradient(48rem 40rem at 104% 30rem, color-mix(in oklab, var(--glow) 15%, transparent), transparent 70%),
+    radial-gradient(44rem 38rem at -6% 74rem, color-mix(in oklab, var(--card) 80%, transparent), transparent 70%),
+    radial-gradient(40rem 34rem at 92% 118rem, color-mix(in oklab, var(--primary) 11%, transparent), transparent 70%);
+  background-size: 100% 140rem;
+}
+.smd-turn[data-ground="glow"][data-cards="bubble"] {
+  --glow: var(--card);
+}
+.smd-turn[data-ground="stars"] {
+  background-image:
+    var(--smd-art-stars),
+    radial-gradient(60rem 44rem at 100% 46rem, color-mix(in oklab, var(--smd-highlight) 16%, transparent), transparent 68%),
+    radial-gradient(56rem 46rem at -8% 100rem, color-mix(in oklab, var(--primary) 14%, transparent), transparent 68%);
+  background-size: 38.75rem, 25.625rem, 100% 150rem, 100% 150rem;
+}
+/* The lines are drawn over the page, text and all, as they are on a tube. */
+.smd-turn[data-ground="scanlines"] {
+  background-image: radial-gradient(70rem 50rem at 50% 12rem, color-mix(in oklab, var(--primary) 9%, transparent), transparent 75%);
+  background-repeat: no-repeat;
+}
+.smd-turn[data-ground="scanlines"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.17) 0 1px, transparent 1px 3px);
+}
+
+/* --- Column --------------------------------------------------------------------- */
+
+/* A book has one column, and everything keeps to it. */
+.smd-turn[data-column="book"] {
+  --smd-book: 43rem;
+}
+.smd-turn[data-column="book"] :is(.smd-prose-grid, .smd-prose-solo),
+.smd-turn[data-column="book"] .smd-stack > :is(.smd-h2, .smd-flow) {
+  max-width: var(--smd-book);
+}
+.smd-turn[data-column="book"] .smd-stack > :is(.smd-h2, .smd-flow) {
+  margin-inline: auto;
+}
+/* Under a centred heading the cards may spread out to both sides of it. */
+.smd-turn[data-column="book"][data-align="centre"][data-headings="vow"] .smd-stack > .smd-flow:has(.smd-cards) {
+  max-width: 56rem;
+}
+.smd-turn[data-column="book"] .smd-section + .smd-section[data-tone="plain"]:not([data-layout="fullbleed"]) {
+  border-top-color: transparent;
+}
+.smd-turn[data-column="book"] .smd-hero[data-variant="plain"] .smd-hero-text {
+  max-width: var(--smd-book);
+  margin-inline: auto;
+}
+@media (min-width: 64rem) {
+  .smd-turn:is([data-column="book"], [data-column="stack"]) .smd-prose-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.25rem, 2.4vw, 2.25rem);
+  }
+  .smd-turn:is([data-column="book"], [data-column="stack"]) .smd-prose-grid > header {
+    position: static;
+  }
+  .smd-turn[data-column="stack"] .smd-prose-grid > header .smd-h2 {
+    font-size: calc(clamp(1.75rem, 1.25rem + 2.1vw, 3rem) * var(--smd-scale, 1) * var(--smd-fit, 1));
+  }
+}
+/* With the full width to itself, text is set a size up. */
+.smd-turn[data-column="stack"] .smd-prose-grid > .smd-flow > :where(p, ul, ol) {
+  font-size: 1.08em;
+  max-width: 68ch;
+}
+
+/* --- Alignment ------------------------------------------------------------------- */
+
+.smd-turn[data-align="centre"] .smd-hero[data-variant="plain"] .smd-hero-text {
+  margin-inline: auto;
+  text-align: center;
+}
+.smd-turn[data-align="centre"] .smd-hero[data-variant="plain"] .smd-lead {
+  margin-inline: auto;
+}
+.smd-turn[data-align="centre"] .smd-hero[data-variant="plain"] .smd-badges {
+  justify-content: center;
+}
+
+/* --- Covers ----------------------------------------------------------------------- */
+
+.smd-hero[data-cover]::before,
+.smd-hero[data-cover]::after {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+/* Most covers draw both layers; where one is wanted, it says so. */
+.smd-hero[data-cover]::before {
+  content: "";
+  inset: auto;
+  background: none;
+}
+
+/* A letter: the postmark in the corner, the greeting in italics. */
+/* Paper that has yellowed from the edges in. */
+.smd-hero[data-cover="letter"]::before {
+  inset: 0;
+  background: radial-gradient(75% 130% at 50% 45%, transparent 45%, color-mix(in oklab, #b0742c 26%, transparent));
+  -webkit-mask: linear-gradient(#000 30%, transparent);
+  mask: linear-gradient(#000 30%, transparent);
+}
+.smd-hero[data-cover="letter"] .smd-hero-inner {
+  padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+.smd-hero[data-cover="letter"] .smd-lead,
+.smd-hero[data-cover="arch"] .smd-lead {
+  font-style: italic;
+}
+
+/* An empty room, with the title standing at the far end of the floor. */
+.smd-hero[data-cover="void"] {
+  min-height: min(84svh, 48rem);
+  display: flex;
+  align-items: flex-end;
+}
+.smd-turn.dark .smd-hero[data-cover="void"] {
+  --background: color-mix(in oklab, var(--smd-fg) 13%, var(--smd-bg));
+}
+.smd-hero[data-cover="void"]::before {
+  content: none;
+}
+.smd-hero[data-cover="void"] .smd-hero-inner {
+  padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+.smd-hero[data-cover="void"] .smd-hero-meta {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Two broad arcs across deep blue, and a line of the second colour under them. */
+.smd-hero[data-cover="sweep"] {
+  background: linear-gradient(112deg, color-mix(in oklab, var(--smd-cover) 62%, #010a1c) 0%, var(--smd-cover) 72%);
+}
+.smd-hero[data-cover="sweep"]::before {
+  inset: 0;
+  background:
+    radial-gradient(circle at 88% 128%, transparent 27rem, rgb(255 255 255 / 0.09) 27.05rem 34rem, transparent 34.05rem),
+    radial-gradient(circle at 96% 132%, transparent 38rem, rgb(255 255 255 / 0.055) 38.05rem 50rem, transparent 50.05rem),
+    radial-gradient(circle at 88% 128%, rgb(255 255 255 / 0.07) 20rem, transparent 20.05rem);
+}
+.smd-hero[data-cover="sweep"]::after {
+  content: "";
+  inset: auto 0 0;
+  height: 0.375rem;
+  background: linear-gradient(90deg, var(--smd-highlight, var(--smd-cover-fg)) 0 38%, transparent 38%);
+}
+
+/* Hills, one behind another. */
+.smd-hero[data-cover="hills"] {
+  background:
+    radial-gradient(circle at 82% 34%, var(--sun, color-mix(in oklab, #fff 55%, transparent)) 4.5rem, transparent 4.6rem),
+    linear-gradient(color-mix(in oklab, var(--card) 70%, var(--background)), color-mix(in oklab, var(--primary) 16%, var(--background)));
+}
+.smd-turn.dark .smd-hero[data-cover="hills"] {
+  background:
+    radial-gradient(circle at 82% 34%, var(--sun, color-mix(in oklab, var(--primary) 22%, transparent)) 4.5rem, transparent 4.6rem),
+    linear-gradient(var(--background), color-mix(in oklab, var(--primary) 20%, var(--background)));
+}
+.smd-hero[data-cover="hills"] .smd-hero-inner {
+  padding-bottom: clamp(9rem, 19vw, 17rem);
+}
+.smd-hero[data-cover="hills"]::before,
+.smd-hero[data-cover="hills"]::after,
+.smd-hero[data-cover="hills"] .smd-hero-inner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: clamp(8rem, 18vw, 16rem);
+  -webkit-mask: var(--art) bottom / 100% 100% no-repeat;
+  mask: var(--art) bottom / 100% 100% no-repeat;
+}
+.smd-hero[data-cover="hills"]::before {
+  --art: var(--smd-art-hill-a);
+  background: color-mix(in oklab, var(--smd-accent) 34%, var(--smd-bg));
+}
+.smd-hero[data-cover="hills"] .smd-hero-inner::after {
+  --art: var(--smd-art-hill-b);
+  background: color-mix(in oklab, var(--smd-accent) 62%, var(--smd-bg));
+}
+.smd-hero[data-cover="hills"]::after {
+  --art: var(--smd-art-hill-c);
+  height: clamp(5rem, 11vw, 10rem);
+  background: color-mix(in oklab, var(--smd-accent) 92%, #000);
+}
+.smd-turn.dark .smd-hero[data-cover="hills"]::before {
+  background: color-mix(in oklab, var(--smd-accent) 26%, var(--smd-bg));
+}
+.smd-turn.dark .smd-hero[data-cover="hills"] .smd-hero-inner::after {
+  background: color-mix(in oklab, var(--smd-accent) 15%, var(--smd-bg));
+}
+.smd-turn.dark .smd-hero[data-cover="hills"]::after {
+  background: color-mix(in oklab, var(--smd-bg) 82%, #000);
+}
+
+/* Evening: the sun is going down behind the edge of the page. */
+.smd-hero[data-cover="sky"] {
+  background: linear-gradient(172deg, #6b1236 0%, #9a2320 46%, #b93d10 78%, #d8691d 100%);
+}
+.smd-hero[data-cover="sky"] .smd-hero-inner {
+  padding-bottom: clamp(8rem, 15vw, 13rem);
+}
+.smd-hero[data-cover="sky"]::before {
+  right: clamp(1.5rem, 9vw, 9rem);
+  bottom: clamp(-7rem, -7vw, -4rem);
+  width: clamp(11rem, 23vw, 20rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(#ffd27a, #ff9a45 60%);
+  box-shadow: 0 0 5rem 1.5rem rgb(255 170 80 / 0.4);
+}
+.smd-hero[data-cover="sky"]::after {
+  content: "";
+  inset: auto 0 0;
+  height: clamp(1.75rem, 4vw, 3.5rem);
+  background: linear-gradient(#7a1a2a, #5b1030);
+}
+
+/* One big rounded panel, lit from inside. */
+.smd-hero[data-cover="panel"] {
+  background: none;
+}
+.smd-hero[data-cover="panel"]::before {
+  inset: clamp(0.75rem, 1.6vw, 1.5rem) clamp(0.75rem, 1.6vw, 1.5rem) 0;
+  border-radius: clamp(1.75rem, 3.4vw, 3rem);
+  background:
+    radial-gradient(34rem 26rem at 96% 108%, color-mix(in oklab, #ff4fd8 62%, transparent), transparent 70%),
+    radial-gradient(30rem 24rem at 62% -18%, color-mix(in oklab, #4f7bff 75%, transparent), transparent 70%),
+    var(--smd-cover);
+}
+.smd-hero[data-cover="panel"]::after {
+  content: "";
+  right: clamp(-3rem, 7vw, 8rem);
+  bottom: clamp(-4rem, -4vw, -2rem);
+  width: clamp(8rem, 19vw, 17rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: clamp(1.75rem, 4.2vw, 3.75rem) solid var(--smd-highlight);
+}
+.smd-hero[data-cover="panel"] .smd-hero-inner {
+  padding-block: clamp(4.5rem, 10vw, 8.5rem) clamp(5rem, 9vw, 8rem);
+}
+.smd-hero[data-cover="panel"] .smd-eyebrow {
+  width: fit-content;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: var(--smd-highlight);
+  color: var(--smd-highlight-fg);
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* An instrument: a dot matrix, and ticks at the corners of the field. */
+.smd-hero[data-cover="ticks"] {
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 20%, transparent) 0.0625rem, transparent 0.09rem);
+  background-size: 1.375rem 1.375rem;
+}
+.smd-hero[data-cover="ticks"]::before {
+  inset: clamp(1rem, 2.4vw, 2rem);
+  --t: var(--primary);
+  background:
+    linear-gradient(var(--t), var(--t)) 0 0 / 1.75rem 2px, linear-gradient(var(--t), var(--t)) 0 0 / 2px 1.75rem,
+    linear-gradient(var(--t), var(--t)) 100% 0 / 1.75rem 2px, linear-gradient(var(--t), var(--t)) 100% 0 / 2px 1.75rem,
+    linear-gradient(var(--t), var(--t)) 0 100% / 1.75rem 2px, linear-gradient(var(--t), var(--t)) 0 100% / 2px 1.75rem,
+    linear-gradient(var(--t), var(--t)) 100% 100% / 1.75rem 2px, linear-gradient(var(--t), var(--t)) 100% 100% / 2px 1.75rem;
+  background-repeat: no-repeat;
+}
+.smd-hero[data-cover="ticks"]::after {
+  content: "";
+  inset: 0;
+  background: radial-gradient(44rem 30rem at 96% 24%, color-mix(in oklab, var(--primary) 28%, transparent), transparent 72%);
+}
+.smd-hero[data-cover="ticks"] :is(.smd-eyebrow, .smd-hero-meta) {
+  font-family: var(--smd-font-mono);
+}
+
+/* A charter in its frame. */
+.smd-hero[data-cover="frame"] {
+  background: radial-gradient(70rem 34rem at 50% 0%, color-mix(in oklab, #fff 11%, var(--smd-cover)), var(--smd-cover) 75%);
+}
+.smd-hero[data-cover="frame"]::before,
+.smd-hero[data-cover="frame"]::after {
+  content: "";
+  inset: clamp(0.9rem, 2vw, 1.75rem);
+  border: 2px solid var(--smd-highlight);
+}
+.smd-hero[data-cover="frame"]::after {
+  inset: calc(clamp(0.9rem, 2vw, 1.75rem) + 0.45rem);
+  border-width: 1px;
+  opacity: 0.6;
+}
+.smd-hero[data-cover="frame"] .smd-eyebrow,
+.smd-hero[data-cover="curtain"] .smd-eyebrow {
+  color: var(--smd-highlight);
+  letter-spacing: 0.2em;
+}
+.smd-hero:is([data-cover="frame"], [data-cover="curtain"], [data-cover="arch"]) .smd-display::after,
+.smd-hero[data-cover="title-page"] .smd-display::after {
+  content: "";
+  display: block;
+  width: min(15rem, 70%);
+  height: 1.5rem;
+  margin: 0.45em auto 0;
+  background: var(--smd-highlight, var(--primary));
+  -webkit-mask: var(--smd-art-ornament) center / contain no-repeat;
+  mask: var(--smd-art-ornament) center / contain no-repeat;
+}
+
+/* The title page of an old book. */
+.smd-hero[data-cover="title-page"] .smd-hero-inner {
+  padding-block: clamp(2rem, 5vw, 4rem) 1rem;
+}
+.smd-hero[data-cover="title-page"]::before {
+  content: none;
+}
+.smd-hero[data-cover="title-page"][data-variant="plain"] .smd-hero-text {
+  max-width: 50rem;
+  padding: clamp(2.5rem, 6vw, 5rem) clamp(1.25rem, 5vw, 4.5rem);
+  border: 1px solid var(--primary);
+  outline: 3px solid var(--primary);
+  outline-offset: 0.45rem;
+}
+.smd-hero[data-cover="title-page"] :is(.smd-eyebrow, .smd-hero-meta) {
+  font-variant-caps: all-small-caps;
+  font-size: 1.1rem;
+  text-transform: none;
+}
+
+/* A drawing sheet, with the measure of the title marked beneath it. */
+.smd-hero[data-cover="drawing"] {
+  --line: rgb(255 255 255 / 0.09);
+  --bold: rgb(255 255 255 / 0.2);
+  background-image:
+    linear-gradient(var(--bold) 1px, transparent 1px), linear-gradient(90deg, var(--bold) 1px, transparent 1px),
+    linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 7.5rem 7.5rem, 7.5rem 7.5rem, 1.5rem 1.5rem, 1.5rem 1.5rem;
+}
+.smd-hero[data-cover="drawing"]::before {
+  inset: clamp(0.75rem, 1.5vw, 1.25rem);
+  border: 2px solid rgb(255 255 255 / 0.75);
+}
+.smd-hero[data-cover="drawing"] .smd-display::after {
+  content: "";
+  display: block;
+  width: min(22rem, 80%);
+  height: 0.8rem;
+  margin-top: 0.4em;
+  border-inline: 2px solid var(--smd-highlight);
+  background: linear-gradient(var(--smd-highlight), var(--smd-highlight)) center / 100% 2px no-repeat;
+}
+.smd-hero[data-cover="drawing"] :is(.smd-eyebrow, .smd-hero-meta) {
+  width: fit-content;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid rgb(255 255 255 / 0.65);
+  background: var(--background);
+  font-family: var(--smd-font-mono);
+}
+
+/* Something is glowing out there. */
+.smd-hero[data-cover="aurora"]::before {
+  inset: -20% -10% 0;
+  background:
+    radial-gradient(38% 46% at 78% 34%, color-mix(in oklab, var(--smd-highlight) 46%, transparent), transparent 70%),
+    radial-gradient(40% 50% at 52% 8%, color-mix(in oklab, #6a5cff 60%, transparent), transparent 72%),
+    radial-gradient(34% 44% at 96% 74%, color-mix(in oklab, var(--primary) 40%, transparent), transparent 70%);
+  -webkit-mask: linear-gradient(#000 55%, transparent);
+  mask: linear-gradient(#000 55%, transparent);
+}
+.smd-hero[data-cover="aurora"] .smd-hero-inner {
+  padding-block: clamp(5.5rem, 13vw, 11rem) clamp(4rem, 9vw, 8rem);
+}
+.smd-hero[data-cover="aurora"] .smd-display {
+  width: fit-content;
+  background: linear-gradient(96deg, var(--smd-accent), #fff 46%, var(--smd-highlight));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+}
+
+/* An invitation, cut to an arch, with candles somewhere behind it. */
+.smd-hero[data-cover="arch"] {
+  background:
+    radial-gradient(circle at 12% 30%, color-mix(in oklab, #ffcf8a 60%, transparent), transparent 9rem),
+    radial-gradient(circle at 88% 22%, color-mix(in oklab, #ffcf8a 52%, transparent), transparent 11rem),
+    radial-gradient(circle at 80% 66%, color-mix(in oklab, #ffb9a0 55%, transparent), transparent 8rem),
+    radial-gradient(circle at 20% 68%, color-mix(in oklab, #ffcf8a 45%, transparent), transparent 9rem);
+}
+.smd-turn.dark .smd-hero[data-cover="arch"] {
+  background:
+    radial-gradient(circle at 12% 30%, color-mix(in oklab, #ffb05c 24%, transparent), transparent 9rem),
+    radial-gradient(circle at 88% 22%, color-mix(in oklab, #ffb05c 21%, transparent), transparent 11rem),
+    radial-gradient(circle at 80% 66%, color-mix(in oklab, #ff8f6b 22%, transparent), transparent 8rem),
+    radial-gradient(circle at 20% 68%, color-mix(in oklab, #ffb05c 18%, transparent), transparent 9rem);
+}
+.smd-hero[data-cover="arch"]::before {
+  content: none;
+}
+.smd-hero[data-cover="arch"] .smd-hero-inner {
+  padding-block: clamp(2rem, 4vw, 3.5rem) 0;
+}
+.smd-hero[data-cover="arch"][data-variant="plain"] .smd-hero-text {
+  max-width: 46rem;
+  padding: clamp(6.5rem, 15vw, 11.5rem) clamp(1.5rem, 6vw, 5rem) clamp(2.75rem, 5vw, 4.5rem);
+  border-radius: 50vw 50vw 0.75rem 0.75rem / 24rem 24rem 0.75rem 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--primary) 55%, transparent);
+  outline: 1px solid color-mix(in oklab, var(--primary) 26%, transparent);
+  outline-offset: -0.75rem;
+  background: color-mix(in oklab, var(--card) 72%, transparent);
+}
+.smd-hero[data-cover="arch"] .smd-display {
+  font-style: italic;
+}
+
+/* A bare wall, and the sun coming in through a window across the room. */
+.smd-hero[data-cover="window-light"]::before {
+  right: clamp(-7rem, -2vw, -1rem);
+  top: -8%;
+  width: clamp(12rem, 34vw, 32rem);
+  height: 104%;
+  --pane: color-mix(in oklab, #fffaf0 58%, transparent);
+  background: linear-gradient(90deg, var(--pane) 0 47%, transparent 47% 52%, var(--pane) 52%);
+  -webkit-mask: linear-gradient(transparent 4%, #000 5% 32%, transparent 32% 35%, #000 35% 63%, transparent 63% 66%, #000 66%);
+  mask: linear-gradient(transparent 4%, #000 5% 32%, transparent 32% 35%, #000 35% 63%, transparent 63% 66%, #000 66%);
+  transform: skew(-16deg, 9deg);
+  filter: blur(6px);
+}
+.smd-turn.dark .smd-hero[data-cover="window-light"]::before {
+  --pane: color-mix(in oklab, #ffd9a0 11%, transparent);
+}
+.smd-hero[data-cover="window-light"] .smd-hero-inner {
+  padding-block: clamp(6rem, 15vw, 13rem) clamp(3rem, 7vw, 6rem);
+}
+.smd-hero[data-cover="window-light"] .smd-hero-text {
+  max-width: 42rem;
+}
+
+/* Somebody has been at the scissors. */
+.smd-hero[data-cover="confetti"] {
+  overflow: visible;
+  z-index: 1;
+}
+.smd-hero[data-cover="confetti"]::before {
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: clamp(17rem, 40vw, 34rem);
+  aspect-ratio: 520 / 420;
+  background: var(--smd-art-confetti) center / contain no-repeat;
+}
+.smd-hero[data-cover="confetti"]::after {
+  content: "";
+  inset: calc(100% - 1px) 0 auto;
+  height: 1.25rem;
+  z-index: 1;
+  background: radial-gradient(circle at 50% 0, var(--smd-cover) 1.22rem, transparent 1.28rem) 0 0 / 2.5rem 100% repeat-x;
+}
+.smd-hero[data-cover="confetti"] .smd-eyebrow {
+  width: fit-content;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  letter-spacing: 0;
+  text-transform: none;
+  rotate: -2deg;
+}
+.smd-hero[data-cover="confetti"][data-variant="plain"] .smd-hero-text {
+  max-width: 44rem;
+}
+
+/* The front page: a red band, the kicker, the headline, a double rule. */
+.smd-hero[data-cover="masthead"]::before {
+  inset: 0 0 auto;
+  height: clamp(0.75rem, 1.4vw, 1.25rem);
+  background: var(--smd-cover);
+}
+.smd-hero[data-cover="masthead"] .smd-hero-inner {
+  padding-block: clamp(2.75rem, 5.500vw, 4.5rem) 0;
+}
+.smd-hero[data-cover="masthead"] .smd-hero-text {
+  max-width: none;
+  padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  border-bottom: 5px double var(--foreground);
+  display: flex;
+  flex-direction: column;
+}
+.smd-hero[data-cover="masthead"] .smd-hero-meta {
+  order: -1;
+  margin: 0 0 1.75rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--foreground);
+  color: var(--foreground);
+}
+.smd-hero[data-cover="masthead"] .smd-eyebrow {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0.25rem 0.7rem;
+  background: var(--smd-cover);
+  color: var(--smd-cover-fg);
+}
+.smd-hero[data-cover="masthead"][data-variant="plain"] .smd-display {
+  --title-max: clamp(2.75rem, 1.2rem + 7vw, 7.5rem);
+}
+.smd-hero[data-cover="masthead"] .smd-lead {
+  max-width: 54ch;
+  color: var(--foreground);
+}
+
+/* Warning tape along the bottom edge. */
+.smd-hero[data-cover="hazard"] {
+  --tape: repeating-linear-gradient(-45deg, #15181a 0 1.1rem, var(--smd-highlight) 1.1rem 2.2rem);
+}
+.smd-hero[data-cover="hazard"]::before {
+  inset: auto 0 0;
+  height: clamp(1.1rem, 2.2vw, 1.75rem);
+  background: var(--tape);
+}
+.smd-hero[data-cover="hazard"] .smd-hero-inner {
+  padding-bottom: clamp(4rem, 8vw, 7rem);
+}
+.smd-hero[data-cover="hazard"] .smd-eyebrow {
+  width: fit-content;
+  padding: 0.25rem 0.65rem;
+  background: var(--foreground);
+  color: var(--smd-highlight);
+}
+.smd-hero[data-cover="hazard"] .smd-lead {
+  font-weight: 500;
+}
+
+/* The tide coming in, very slowly. */
+.smd-hero[data-cover="waves"] {
+  background: linear-gradient(var(--card), color-mix(in oklab, #2fb5bf 13%, var(--background)));
+}
+.smd-turn.dark .smd-hero[data-cover="waves"] {
+  background: linear-gradient(var(--background), color-mix(in oklab, var(--primary) 20%, var(--background)));
+}
+.smd-hero[data-cover="waves"] .smd-hero-inner {
+  padding-block: clamp(5rem, 12vw, 10rem) clamp(8rem, 16vw, 14rem);
+}
+.smd-hero[data-cover="waves"]::before,
+.smd-hero[data-cover="waves"]::after,
+.smd-hero[data-cover="waves"] .smd-hero-inner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 -1px;
+  height: clamp(4.5rem, 11vw, 10rem);
+  -webkit-mask: var(--art) bottom / 100% 100% no-repeat;
+  mask: var(--art) bottom / 100% 100% no-repeat;
+}
+.smd-hero[data-cover="waves"]::before {
+  --art: var(--smd-art-wave);
+  height: clamp(6.5rem, 15vw, 13.5rem);
+  background: color-mix(in oklab, #2fb5bf 38%, var(--background));
+}
+.smd-hero[data-cover="waves"] .smd-hero-inner::after {
+  --art: var(--smd-art-wave-b);
+  height: clamp(4.5rem, 10.500vw, 9.5rem);
+  background: color-mix(in oklab, #2fb5bf 18%, var(--background));
+}
+.smd-hero[data-cover="waves"]::after {
+  --art: var(--smd-art-wave);
+  height: clamp(2.25rem, 5vw, 4.5rem);
+  scale: -1 1;
+  background: var(--smd-bg);
+}
+
+/* Velvet, a spotlight, and gold thread along the hem. */
+.smd-hero[data-cover="curtain"] {
+  background:
+    radial-gradient(46rem 34rem at 50% 32%, color-mix(in oklab, #ffb6e0 24%, transparent), transparent 72%),
+    linear-gradient(rgb(20 0 18 / 0.42), transparent 34% 62%, rgb(20 0 18 / 0.36)),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--smd-cover) 62%, #12000f) 0,
+      var(--smd-cover) 1.6rem,
+      color-mix(in oklab, var(--smd-cover) 88%, #ff7ad0) 2.7rem,
+      var(--smd-cover) 3.8rem,
+      color-mix(in oklab, var(--smd-cover) 62%, #12000f) 5.6rem
+    );
+}
+.smd-hero[data-cover="curtain"]::before {
+  inset: auto 0 0;
+  height: 0.4rem;
+  background: var(--smd-highlight);
+}
+.smd-hero[data-cover="curtain"] .smd-display {
+  font-style: italic;
+}
+
+/* A figure is read by its thin strokes, which this face hardly has. */
+.smd-turn[data-cards="playbill"] .smd-stats dd {
+  font-weight: 700;
+}
+
+/* The words are the picture. */
+.smd-hero[data-cover="billboard"]::before {
+  inset: auto 0 0;
+  height: clamp(0.9rem, 2vw, 1.75rem);
+  background: var(--smd-highlight);
+}
+.smd-turn.dark .smd-hero[data-cover="billboard"]::before {
+  background: #000;
+  border-top: 2px solid var(--smd-cover-fg);
+}
+.smd-hero[data-cover="billboard"] .smd-hero-text {
+  max-width: none;
+}
+.smd-hero[data-cover="billboard"] .smd-hero-inner {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3.5rem, 6vw, 5.5rem);
+}
+.smd-hero[data-cover="billboard"][data-variant="plain"] .smd-display {
+  --title-max: calc(clamp(3.75rem, 17cqi, 15rem) / var(--smd-scale, 1));
+  --title-min: clamp(2rem, 1.1rem + 4.2vw, 4.75rem);
+  line-height: calc(0.98 + var(--smd-title-air, 0));
+}
+.smd-hero[data-cover="billboard"] .smd-lead {
+  font-weight: 600;
+}
+
+/* The label on the bag, by the light of the fire. */
+.smd-hero[data-cover="label"] {
+  background-image: radial-gradient(46rem 26rem at 92% 112%, rgb(255 138 48 / 0.34), transparent 72%), var(--smd-art-kraft-dark);
+}
+.smd-hero[data-cover="label"]::before {
+  inset: clamp(0.75rem, 1.5vw, 1.25rem);
+  border: 2px dashed color-mix(in oklab, var(--primary) 60%, transparent);
+  border-radius: 0.35rem;
+}
+/* Waiting for input. */
+.smd-hero[data-cover="prompt"]::before {
+  content: none;
+}
+.smd-hero[data-cover="prompt"] .smd-hero-inner {
+  padding-block: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+.smd-hero[data-cover="prompt"] .smd-eyebrow::before {
+  content: "$ cat ";
+  color: var(--muted-foreground);
+}
+.smd-hero[data-cover="prompt"] .smd-eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.smd-hero[data-cover="prompt"] .smd-display {
+  color: var(--primary);
+  text-shadow: 0 0 1.1rem color-mix(in oklab, var(--primary) 55%, transparent);
+}
+.smd-hero[data-cover="prompt"] .smd-display::after {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 0.72em;
+  margin-left: 0.12em;
+  background: var(--primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .smd-hero[data-cover="prompt"] .smd-display::after {
+    animation: smd-blink 1.1s steps(1) infinite;
+  }
+}
+@keyframes smd-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* The sun has the right of the page to itself. */
+@media (min-width: 60rem) {
+  .smd-hero[data-cover="hills"][data-variant="plain"] .smd-hero-text {
+    max-width: min(62rem, 74%);
+  }
+}
+
+/* A drawing at the right needs the room a narrow screen does not have. */
+@media (max-width: 60rem) {
+  .smd-hero[data-cover="hills"] {
+    --sun: transparent;
+  }
+  .smd-hero[data-cover="window-light"]::before {
+    opacity: 0.55;
+  }
+  .smd-hero[data-cover="confetti"] .smd-hero-inner {
+    padding-bottom: clamp(13rem, 46vw, 20rem);
+  }
+  .smd-hero[data-cover="confetti"]::before {
+    top: auto;
+    bottom: 0.5rem;
+    translate: none;
+    width: clamp(15rem, 60vw, 24rem);
+  }
+}
+/* Nor is there any where a picture has taken it. */
+.smd-hero[data-variant="figure"][data-cover="panel"]::after,
+.smd-hero[data-variant="figure"]:is([data-cover="confetti"], [data-cover="sky"])::before {
+  content: none;
+}
+
+/* --- Headings --------------------------------------------------------------------- */
+
+.smd-sections {
+  counter-reset: smd-part;
+}
+.smd-section:not([data-intro]) {
+  counter-increment: smd-part;
+}
+.smd-h2[data-dressed]::before,
+.smd-h2[data-dressed]::after {
+  flex: none;
+}
+
+.smd-turn[data-headings="rule"] .smd-h2[data-dressed]::before {
+  content: "";
+  display: block;
+  width: 2.75rem;
+  height: 0.3125rem;
+  margin-bottom: 0.55em;
+  border-radius: 999px;
+  background: var(--smd-highlight, var(--primary));
+}
+/* A heavy rule across the full measure, in place of the hairline between sections. */
+.smd-turn[data-headings="topline"] .smd-section:not([data-intro]) > :is(.smd-prose-grid, .smd-stack)::before {
+  content: "";
+  display: block;
+  grid-column: 1 / -1;
+  height: 0.25rem;
+  margin-bottom: clamp(0.75rem, 1.6vw, 1.5rem);
+  background: var(--foreground);
+}
+.smd-turn[data-headings="topline"][data-pace="open"] .smd-section:not([data-intro]) > :is(.smd-prose-grid, .smd-stack)::before {
+  height: 1px;
+}
+.smd-turn[data-headings="topline"][data-pace="open"] .smd-section:not([data-intro]) > .smd-stack::before {
+  margin-bottom: clamp(2rem, 4.5vw, 4.5rem);
+}
+.smd-turn[data-headings="topline"][data-pace="close"] .smd-section:not([data-intro]) > .smd-stack::before {
+  margin-bottom: clamp(1.25rem, 2.6vw, 2.5rem);
+}
+.smd-turn[data-headings="topline"] .smd-section + .smd-section[data-tone="plain"] {
+  border-top: 0;
+}
+.smd-turn[data-headings="topline"][data-pace="close"] .smd-section[data-tone="plain"]:has(> :is(.smd-prose-grid, .smd-stack)) {
+  padding-top: 0;
+}
+.smd-turn[data-headings="sprig"] .smd-h2[data-dressed]::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 1.8rem;
+  margin-bottom: 0.4em;
+  background: var(--primary);
+  -webkit-mask: var(--smd-art-sprig) left / contain no-repeat;
+  mask: var(--smd-art-sprig) left / contain no-repeat;
+}
+.smd-turn[data-headings="sunrise"] .smd-h2[data-dressed]::before {
+  content: "";
+  display: block;
+  width: 3.25rem;
+  height: 1.625rem;
+  margin-bottom: 0.45em;
+  border-radius: 3rem 3rem 0 0;
+  background: linear-gradient(#f7a443, var(--primary));
+}
+.smd-turn[data-headings="spot"] .smd-h2[data-dressed] {
+  position: relative;
+  isolation: isolate;
+}
+.smd-turn[data-headings="spot"] .smd-h2[data-dressed]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -0.42em;
+  top: -0.36em;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: var(--smd-highlight);
+}
+.smd-turn.dark[data-headings="spot"] .smd-h2[data-dressed]::before {
+  background: var(--smd-cover);
+}
+.smd-turn[data-headings="index"] .smd-h2[data-dressed]::before {
+  content: counter(smd-part, decimal-leading-zero) " //";
+  display: block;
+  margin-bottom: 0.9em;
+  font-family: var(--smd-font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+}
+.smd-turn[data-headings="numeral"] .smd-h2[data-dressed]::before {
+  content: counter(smd-part, upper-roman);
+  display: block;
+  width: fit-content;
+  min-width: 2.6rem;
+  margin-bottom: 0.7em;
+  padding-bottom: 0.3rem;
+  border-bottom: 2px solid var(--smd-highlight);
+  font-size: 1.125rem;
+  letter-spacing: 0.08em;
+  color: color-mix(in oklab, var(--smd-highlight) 58%, var(--foreground));
+}
+.smd-turn[data-headings="pilcrow"] .smd-h2[data-dressed] {
+  font-variant-caps: small-caps;
+  letter-spacing: 0.01em;
+}
+.smd-turn[data-headings="pilcrow"] .smd-h2[data-dressed]::before {
+  content: "§ " counter(smd-part) ". ";
+  color: var(--primary);
+}
+.smd-turn[data-headings="balloon"] .smd-h2[data-dressed]::before {
+  content: counter(smd-part);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.7rem;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  background: var(--card);
+  font-family: var(--smd-font-mono);
+  font-size: 1rem;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--primary);
+}
+.smd-turn[data-headings="beam"] .smd-h2[data-dressed]::after {
+  content: "";
+  display: block;
+  width: min(14rem, 60%);
+  height: 2px;
+  margin-top: 0.6em;
+  background: linear-gradient(90deg, var(--primary), var(--smd-highlight) 55%, transparent);
+  box-shadow: 0 0 1rem color-mix(in oklab, var(--primary) 70%, transparent);
+}
+.smd-turn:is([data-headings="vow"], [data-headings="ornament"]) .smd-stack > .smd-h2[data-dressed],
+.smd-turn[data-headings="vow"] .smd-prose-grid > header {
+  text-align: center;
+  max-width: none;
+}
+.smd-turn[data-headings="vow"] .smd-h2[data-dressed] {
+  font-style: italic;
+  font-size: calc(clamp(1.75rem, 1.1rem + 2.3vw, 3rem) * var(--smd-scale, 1) * var(--smd-fit, 1));
+  color: var(--primary);
+}
+.smd-turn[data-headings="ornament"] .smd-h2[data-dressed]::after {
+  content: "";
+  display: block;
+  width: 9rem;
+  height: 0.9rem;
+  margin-top: 0.45em;
+  background: color-mix(in oklab, var(--smd-highlight) 78%, var(--foreground));
+  -webkit-mask: var(--smd-art-ornament) left / contain no-repeat;
+  mask: var(--smd-art-ornament) left / contain no-repeat;
+}
+.smd-turn[data-headings="ornament"] :is(.smd-stack, .smd-center) > .smd-h2[data-dressed]::after {
+  margin-inline: auto;
+}
+/* A felt-tip line under the words, however they wrap. */
+.smd-turn[data-headings="swash"] .smd-h2[data-dressed] {
+  display: inline;
+  padding-inline: 0.1em;
+  background: linear-gradient(var(--smd-highlight), var(--smd-highlight)) 0 88% / 100% 0.34em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.smd-turn.dark[data-headings="swash"] .smd-h2[data-dressed] {
+  background-image: linear-gradient(#a34a00, #a34a00);
+}
+.smd-turn:is([data-headings="plate"], [data-headings="boxed"]) .smd-h2[data-dressed] {
+  display: inline;
+  padding: 0.06em 0.3em 0.09em;
+  line-height: 1.34;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.smd-turn[data-headings="plate"] .smd-h2[data-dressed] {
+  background: #1b2328;
+  color: #fff;
+  border-left: 0.22em solid var(--smd-highlight);
+}
+.smd-turn.dark[data-headings="plate"] .smd-h2[data-dressed] {
+  background: #323e46;
+}
+.smd-turn[data-headings="boxed"] .smd-h2[data-dressed] {
+  margin-left: -0.05em;
+  background: var(--smd-highlight);
+  color: var(--smd-highlight-fg);
+}
+.smd-turn[data-headings="boxed"] .smd-prose-grid > header .smd-h2[data-dressed],
+.smd-turn[data-headings="boxed"] .smd-stack > .smd-h2[data-dressed] {
+  font-size: calc(clamp(1.75rem, 0.85rem + 4.2vw, 4.25rem) * var(--smd-scale, 1) * var(--smd-fit, 1));
+}
+.smd-turn[data-headings="ripple"] .smd-h2[data-dressed]::before {
+  content: "";
+  display: block;
+  width: 3.75rem;
+  height: 1.15rem;
+  margin-bottom: 0.5em;
+  background: var(--smd-highlight, var(--primary));
+  -webkit-mask: var(--smd-art-ripple) left / contain no-repeat;
+  mask: var(--smd-art-ripple) left / contain no-repeat;
+}
+.smd-turn[data-headings="double"] .smd-h2[data-dressed] {
+  width: fit-content;
+  padding-block: 0.4em 0.42em;
+  border-block: 0.3rem double var(--foreground);
+}
+.smd-turn[data-headings="double"] .smd-center > .smd-h2[data-dressed] {
+  margin-inline: auto;
+}
+.smd-turn[data-headings="hash"] .smd-h2[data-dressed] {
+  color: var(--primary);
+}
+.smd-turn[data-headings="hash"] .smd-h2[data-dressed]::before {
+  content: "## ";
+  color: color-mix(in oklab, var(--primary) 48%, var(--background));
+}
+
+/* Over a centred heading its mark is centred too. */
+.smd-turn:is([data-headings="rule"], [data-headings="sprig"], [data-headings="sunrise"], [data-headings="numeral"], [data-headings="balloon"], [data-headings="ripple"], [data-headings="beam"]) .smd-center > .smd-h2[data-dressed]::before,
+.smd-turn[data-headings="beam"] .smd-center > .smd-h2[data-dressed]::after {
+  margin-inline: auto;
+}
+.smd-turn[data-headings="beam"] .smd-center > .smd-h2[data-dressed]::after {
+  background: linear-gradient(90deg, transparent, var(--primary), var(--smd-highlight), transparent);
+}
+.smd-turn[data-headings="spot"] .smd-center > .smd-h2[data-dressed] {
+  width: fit-content;
+  margin-inline: auto;
+}
+
+/* A colour that is a spark in the page would be a shock as a whole band of it. */
+.smd-turn[data-highlight][data-headings="beam"] .smd-section[data-tone="invert"] {
+  --background: #35206f;
+  --foreground: #f4f0ff;
+  --muted-foreground: #d6cdf5;
+  --primary: var(--smd-highlight);
+  --border: rgb(255 255 255 / 0.2);
+  background: linear-gradient(115deg, #1d1a5c, #4a2180 60%, #6d2a83);
+}
+.smd-turn[data-highlight][data-headings="ripple"] .smd-section[data-tone="invert"] {
+  --background: #0a525b;
+  --foreground: #f0fbfb;
+  --muted-foreground: #c5e4e5;
+  --primary: var(--smd-highlight);
+  --border: rgb(255 255 255 / 0.2);
+  background: linear-gradient(#0c5f69, #083f48);
+}
+
+/* A large initial opens the first section's text. */
+.smd-turn[data-initial] .smd-section:not([data-intro]):nth-child(-n + 2) > .smd-prose-grid > .smd-flow > p:first-child::first-letter {
+  float: left;
+  margin: 0.07em 0.09em 0 0;
+  font-family: var(--smd-font-heading);
+  font-weight: var(--smd-heading-weight);
+  font-size: 4.1em;
+  line-height: 0.74;
+  color: var(--primary);
+}
+
+/* --- Cards ------------------------------------------------------------------------- */
+
+/* Nothing but a rule above. */
+.smd-turn[data-cards="rule"] .smd-card {
+  padding: 1.1rem 0 0.5rem;
+  border: 0;
+  border-top: 1px solid var(--foreground);
+  border-radius: 0;
+  background: none;
+}
+.smd-turn:is([data-cards="rule"], [data-cards="column"]) .smd-cards {
+  gap: clamp(1.75rem, 3vw, 2.75rem);
+}
+.smd-turn[data-column="book"][data-cards="rule"] .smd-card {
+  border-top-color: var(--border);
+}
+.smd-turn[data-column="book"][data-cards="rule"] .smd-card-index {
+  display: none;
+}
+
+/* White, and slightly off the page. */
+.smd-turn[data-cards="lift"] :is(.smd-card, .smd-stats, .smd-table-scroll) {
+  border-color: transparent;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent), 0 1.1rem 2.5rem -1.1rem color-mix(in oklab, var(--primary) 32%, transparent);
+}
+.smd-turn.dark[data-cards="lift"] :is(.smd-card, .smd-stats, .smd-table-scroll) {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), 0 1.1rem 2.5rem -1.1rem #000;
+}
+.smd-turn[data-cards="lift"] .smd-stats > div {
+  background: var(--card);
+}
+.smd-turn[data-cards="lift"] .smd-stats dd {
+  color: var(--primary);
+}
+.smd-turn[data-cards="lift"] .smd-card-index {
+  width: fit-content;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--primary) 11%, transparent);
+}
+
+/* Soft shapes in greens a shade apart. */
+.smd-turn[data-cards="fill"] .smd-card {
+  border: 0;
+  border-radius: 1.75rem 1.75rem 1.75rem 0.35rem;
+  background: var(--card);
+}
+.smd-turn[data-cards="fill"] .smd-card:nth-child(4n + 2),
+.smd-turn[data-cards="fill"] .smd-card:nth-child(4n + 3) {
+  background: color-mix(in oklab, var(--primary) 19%, var(--card));
+  --muted-foreground: color-mix(in oklab, var(--smd-fg) 88%, var(--smd-bg));
+}
+.smd-turn[data-cards="fill"] .smd-card-index {
+  display: none;
+}
+.smd-turn:is([data-cards="fill"], [data-cards="postcard"], [data-cards="ticks"]) .smd-stats > div {
+  background: color-mix(in oklab, var(--card) 80%, var(--background));
+}
+.smd-turn:is([data-cards="fill"], [data-cards="postcard"]) .smd-stats dd {
+  color: var(--primary);
+}
+
+/* Prints with a white border. */
+.smd-turn[data-cards="postcard"] .smd-card {
+  padding: clamp(1.5rem, 2.8vw, 2.25rem);
+  border: 0.5rem solid var(--card);
+  border-radius: 0.25rem;
+  background: linear-gradient(170deg, color-mix(in oklab, #f7a443 30%, var(--card)), color-mix(in oklab, var(--primary) 13%, var(--card)));
+  box-shadow: 0 0.9rem 1.75rem -0.75rem color-mix(in oklab, #5b1030 42%, transparent), 0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent);
+}
+.smd-turn[data-cards="postcard"] .smd-card {
+  --muted-foreground: color-mix(in oklab, var(--smd-fg) 86%, var(--smd-bg));
+}
+.smd-turn[data-cards="postcard"] .smd-card-index {
+  display: none;
+}
+.smd-turn[data-cards="postcard"] .smd-frame {
+  border: 0.6rem solid var(--card);
+  border-radius: 0.25rem;
+  box-shadow: 0 0.9rem 1.75rem -0.75rem color-mix(in oklab, #5b1030 42%, transparent);
+}
+
+/* Four tiles, four colours. */
+.smd-turn[data-cards="bento"] .smd-card {
+  min-height: 13rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border: 0;
+  border-radius: 2rem;
+  color: var(--foreground);
+}
+.smd-turn[data-cards="bento"] .smd-card h3 {
+  font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem);
+}
+.smd-turn[data-cards="bento"] .smd-card-index {
+  display: none;
+}
+.smd-turn[data-cards="bento"] .smd-card:nth-child(4n + 1) {
+  --card: var(--smd-cover);
+  --foreground: var(--smd-cover-fg);
+  --muted-foreground: color-mix(in oklab, var(--smd-cover-fg) 92%, var(--smd-cover));
+  --primary: var(--smd-cover-fg);
+}
+.smd-turn[data-cards="bento"] .smd-card:nth-child(4n + 2) {
+  --card: var(--smd-highlight);
+  --foreground: var(--smd-highlight-fg);
+  --muted-foreground: color-mix(in oklab, var(--smd-highlight-fg) 86%, var(--smd-highlight));
+  --primary: var(--smd-highlight-fg);
+}
+.smd-turn[data-cards="bento"] .smd-card:nth-child(4n) {
+  --card: #17112e;
+  --foreground: #fff;
+  --muted-foreground: #cfc6f2;
+  --primary: var(--smd-highlight);
+}
+.smd-turn[data-cards="bento"] .smd-stats {
+  gap: 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.smd-turn[data-cards="bento"] .smd-stats > div {
+  border-radius: 1.75rem;
+  background: var(--card);
+}
+.smd-turn[data-cards="bento"] .smd-stats dd {
+  color: var(--primary);
+}
+
+/* Held by its corners. */
+.smd-turn[data-cards="ticks"] .smd-card {
+  border: 0;
+  border-radius: 0;
+  --t: var(--primary);
+  background:
+    linear-gradient(var(--t), var(--t)) 0 0 / 0.8rem 2px, linear-gradient(var(--t), var(--t)) 0 0 / 2px 0.8rem,
+    linear-gradient(var(--t), var(--t)) 100% 0 / 0.8rem 2px, linear-gradient(var(--t), var(--t)) 100% 0 / 2px 0.8rem,
+    linear-gradient(var(--t), var(--t)) 0 100% / 0.8rem 2px, linear-gradient(var(--t), var(--t)) 0 100% / 2px 0.8rem,
+    linear-gradient(var(--t), var(--t)) 100% 100% / 0.8rem 2px, linear-gradient(var(--t), var(--t)) 100% 100% / 2px 0.8rem,
+    var(--card);
+  background-repeat: no-repeat;
+}
+.smd-turn[data-cards="ticks"] .smd-stats dd,
+.smd-turn[data-cards="ticks"] .smd-table-scroll td {
+  font-family: var(--smd-font-mono);
+}
+.smd-turn[data-cards="ticks"] .smd-stats dd {
+  font-weight: 500;
+  font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2.25rem);
+}
+
+/* Framed twice, in gold. */
+.smd-turn[data-cards="frame"] :is(.smd-card, .smd-stats) {
+  border: 1px solid var(--smd-highlight);
+  border-radius: 0;
+  outline: 1px solid color-mix(in oklab, var(--smd-highlight) 55%, transparent);
+  outline-offset: 0.3rem;
+}
+.smd-turn[data-cards="frame"] .smd-cards {
+  gap: clamp(1.5rem, 2.6vw, 2.25rem);
+}
+.smd-turn[data-cards="frame"] .smd-card {
+  text-align: center;
+}
+.smd-turn[data-cards="frame"] .smd-card-index {
+  display: none;
+}
+.smd-turn[data-cards="frame"] .smd-stats {
+  background: color-mix(in oklab, var(--smd-highlight) 55%, transparent);
+}
+.smd-turn[data-cards="frame"] .smd-stats > div {
+  align-items: center;
+  text-align: center;
+  background: var(--card);
+}
+
+/* Cards from the catalogue drawer: a red line under the entry, a hole for the rod. */
+.smd-turn[data-cards="catalogue"] .smd-card {
+  padding: 1.35rem 1.4rem 1.6rem;
+  border-radius: 0.2rem;
+  background: var(--card);
+  box-shadow: 0 0.2rem 0.5rem -0.2rem color-mix(in oklab, #2a1a08 35%, transparent);
+}
+.smd-turn[data-cards="catalogue"] .smd-card h3 {
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--primary);
+}
+.smd-turn[data-cards="catalogue"] .smd-card-index {
+  float: right;
+  margin: 0.3rem 0 0 0.75rem;
+}
+.smd-turn:is([data-cards="catalogue"], [data-cards="petal"], [data-cards="rule"], [data-cards="bare"], [data-cards="column"], [data-cards="playbill"]) .smd-stats {
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  border-block: 1px solid var(--border);
+  background: none;
+}
+.smd-turn:is([data-cards="catalogue"], [data-cards="petal"], [data-cards="rule"], [data-cards="bare"], [data-cards="column"], [data-cards="playbill"]) .smd-stats > div {
+  padding-inline: 0;
+  background: none;
+}
+.smd-turn:is([data-cards="catalogue"], [data-cards="petal"]) .smd-stats > div {
+  align-items: center;
+  text-align: center;
+}
+.smd-turn:is([data-cards="catalogue"], [data-cards="petal"], [data-cards="playbill"]) .smd-stats dd {
+  color: var(--primary);
+}
+
+/* A detail from the drawing, lettered at the corner. */
+.smd-turn[data-cards="sheet"] :is(.smd-card, .smd-stats, .smd-table-scroll) {
+  border: 1.5px solid var(--primary);
+  border-radius: 0;
+}
+.smd-turn[data-cards="sheet"] .smd-card {
+  padding-top: 3rem;
+}
+.smd-turn[data-cards="sheet"] .smd-card-index {
+  position: absolute;
+  top: -1.5px;
+  left: -1.5px;
+  margin: 0;
+  padding: 0.25rem 0.7rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.smd-turn[data-cards="sheet"] .smd-stats {
+  gap: 1.5px;
+  background: var(--primary);
+}
+.smd-turn[data-cards="sheet"] .smd-stats > div {
+  background: var(--card);
+}
+
+/* Glass, lit along its upper edge. */
+.smd-turn[data-cards="glass"] :is(.smd-card, .smd-stats) {
+  border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent);
+  border-radius: 1.5rem;
+  background: linear-gradient(150deg, color-mix(in oklab, #fff 12%, transparent), color-mix(in oklab, var(--card) 62%, transparent) 55%);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, #fff 28%, transparent), 0 1.5rem 3rem -1.5rem #000;
+}
+.smd-turn[data-cards="glass"] .smd-card:nth-child(even) {
+  border-color: color-mix(in oklab, var(--smd-highlight) 34%, transparent);
+  --primary: var(--smd-highlight);
+}
+.smd-turn[data-cards="glass"] .smd-stats > div {
+  background: none;
+}
+.smd-turn[data-cards="glass"] .smd-stats > div + div {
+  border-left: 1px solid color-mix(in oklab, var(--primary) 18%, transparent);
+}
+.smd-turn[data-cards="glass"] .smd-stats dd {
+  color: var(--primary);
+}
+
+/* Place cards. */
+.smd-turn[data-cards="petal"] .smd-card {
+  padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1.5rem, 2.6vw, 2.25rem);
+  border: 1px solid color-mix(in oklab, var(--primary) 30%, transparent);
+  border-radius: 2.5rem 0.5rem;
+  outline: 1px solid color-mix(in oklab, var(--primary) 16%, transparent);
+  outline-offset: -0.5rem;
+  text-align: center;
+}
+.smd-turn[data-cards="petal"] .smd-card h3 {
+  font-style: italic;
+  font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.8rem);
+}
+.smd-turn[data-cards="petal"] .smd-card-index {
+  display: none;
+}
+
+/* A plain surface, well lit. */
+.smd-turn[data-cards="bare"] .smd-card {
+  min-height: 12rem;
+  padding: clamp(1.5rem, 2.8vw, 2.5rem);
+  border: 0;
+  border-radius: 0;
+}
+.smd-turn[data-cards="bare"] .smd-card-index {
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+/* Stickers: a dark outline, a hard shadow, and none of them quite straight. */
+.smd-turn[data-cards="sticker"] :is(.smd-card, .smd-stats > div, .smd-table-scroll, .smd-code, .smd-frame) {
+  border: 2.5px solid #261b00;
+  box-shadow: 0.3rem 0.3rem 0 #261b00;
+}
+.smd-turn[data-cards="sticker"] :is(.smd-card, .smd-stats > div) {
+  --card: #fffdf0;
+  --foreground: #261b00;
+  --muted-foreground: #4a3d0a;
+  --primary: #a83800;
+  border-radius: 1.5rem;
+  background: var(--card);
+  color: var(--foreground);
+}
+.smd-turn[data-cards="sticker"] .smd-card:nth-child(4n + 1) {
+  --card: #ffd3a3;
+  rotate: -0.8deg;
+}
+.smd-turn[data-cards="sticker"] .smd-card:nth-child(4n + 2) {
+  --card: #bdebff;
+  rotate: 0.7deg;
+}
+.smd-turn[data-cards="sticker"] .smd-card:nth-child(4n + 3) {
+  --card: #ffc9d8;
+  rotate: 0.5deg;
+}
+.smd-turn[data-cards="sticker"] .smd-card:nth-child(4n) {
+  --card: #c6f3d4;
+  rotate: -0.6deg;
+}
+.smd-turn[data-cards="sticker"] .smd-card-index {
+  display: none;
+}
+.smd-turn[data-cards="sticker"] .smd-stats {
+  gap: 0.9rem;
+  padding: 0 0.3rem 0.3rem 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+
+/* Columns of a front page. */
+.smd-turn[data-cards="column"] .smd-card {
+  padding: 0 0 0 1.25rem;
+  border: 0;
+  border-left: 1px solid var(--foreground);
+  border-radius: 0;
+  background: none;
+}
+.smd-turn[data-cards="column"] .smd-card-index {
+  display: none;
+}
+.smd-turn[data-cards="column"] .smd-card h3 {
+  font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem);
+  line-height: 1.08;
+}
+.smd-turn[data-cards="column"] .smd-stats {
+  border-color: var(--foreground);
+}
+.smd-turn[data-cards="column"] .smd-stats dd {
+  color: var(--primary);
+}
+
+/* Steel plate. */
+.smd-turn[data-cards="plate"] .smd-card {
+  border: 1px solid #8d9aa2;
+  border-top: 0.45rem solid #2b353b;
+  border-radius: 0.2rem;
+  background: linear-gradient(var(--card), color-mix(in oklab, var(--card) 86%, #8d9aa2));
+}
+.smd-turn.dark[data-cards="plate"] .smd-card {
+  border-color: #46545d;
+  border-top-color: #4a5963;
+}
+.smd-turn[data-cards="plate"] .smd-stats {
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border: 0;
+  border-radius: 0.2rem;
+  background: #232c32;
+}
+.smd-turn[data-cards="plate"] .smd-stats > div {
+  background: #232c32;
+}
+.smd-turn[data-cards="plate"] .smd-stats dd {
+  color: var(--smd-highlight);
+}
+.smd-turn[data-cards="plate"] .smd-stats dt {
+  color: #d4dce1;
+}
+
+/* Bubbles. */
+.smd-turn[data-cards="bubble"] :is(.smd-card, .smd-stats) {
+  border: 0;
+  border-radius: 2.5rem;
+  background: color-mix(in oklab, var(--card) 78%, transparent);
+  box-shadow: 0 1.5rem 3rem -1.75rem color-mix(in oklab, var(--primary) 50%, transparent);
+}
+.smd-turn.dark[data-cards="bubble"] :is(.smd-card, .smd-stats) {
+  box-shadow: 0 1.5rem 3rem -1.75rem #00141a;
+}
+.smd-turn[data-cards="bubble"] .smd-stats > div {
+  align-items: center;
+  text-align: center;
+  background: none;
+}
+.smd-turn[data-cards="bubble"] .smd-stats dd {
+  color: var(--primary);
+}
+.smd-turn[data-cards="bubble"] .smd-card-index {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
+  letter-spacing: 0;
+}
+
+/* A programme: plum board, gilt edge. */
+.smd-turn[data-cards="playbill"] .smd-card {
+  --foreground: #fff3e0;
+  --muted-foreground: #ecd3e2;
+  --primary: var(--smd-highlight);
+  padding: clamp(1.75rem, 3vw, 2.5rem);
+  border: 0;
+  border-radius: 0.35rem;
+  outline: 1px solid var(--smd-highlight);
+  outline-offset: -0.6rem;
+  background: linear-gradient(160deg, color-mix(in oklab, var(--smd-cover) 88%, #ff7ad0), var(--smd-cover) 60%);
+  color: var(--foreground);
+}
+.smd-turn[data-cards="playbill"] .smd-card h3 {
+  font-style: italic;
+  color: var(--smd-highlight);
+}
+.smd-turn[data-cards="playbill"] .smd-card-index {
+  display: none;
+}
+
+/* Blocks. */
+.smd-turn[data-cards="block"] .smd-cards {
+  gap: 0;
+  border: 0.25rem solid var(--foreground);
+}
+.smd-turn[data-cards="block"] .smd-card {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border: 0;
+  border-radius: 0;
+  outline: 0.125rem solid var(--smd-fg);
+  color: var(--foreground);
+  background: var(--card);
+  --card: var(--smd-bg);
+}
+.smd-turn[data-cards="block"] .smd-card:nth-child(4n + 1) {
+  --card: #1a3cff;
+  --foreground: #fff;
+  --muted-foreground: #f0f2ff;
+  --primary: #e8ff3a;
+}
+.smd-turn[data-cards="block"] .smd-card:nth-child(4n) {
+  --card: #e8ff3a;
+  --foreground: #000;
+  --muted-foreground: #1c1c1c;
+  --primary: #000;
+}
+.smd-turn[data-cards="block"] .smd-card h3 {
+  font-size: clamp(2rem, 1.5rem + 1.8vw, 3.25rem);
+  line-height: 1;
+}
+.smd-turn[data-cards="block"] .smd-stats {
+  gap: 0.25rem;
+  border: 0.25rem solid var(--foreground);
+  border-radius: 0;
+  background: var(--foreground);
+}
+.smd-turn[data-cards="block"] .smd-stats dd {
+  font-size: clamp(2.75rem, 2rem + 3vw, 5rem);
+}
+
+/* The board above the counter. */
+.smd-turn[data-cards="menu"] .smd-card {
+  padding: clamp(1.4rem, 2.6vw, 2rem);
+  border: 1px solid color-mix(in oklab, var(--foreground) 34%, transparent);
+  border-radius: 0.3rem;
+  outline: 1px solid color-mix(in oklab, var(--foreground) 22%, transparent);
+  outline-offset: -0.4rem;
+}
+.smd-turn[data-cards="menu"] .smd-card-index {
+  display: none;
+}
+.smd-turn[data-cards="menu"] .smd-card h3 {
+  color: var(--primary);
+}
+.smd-turn[data-cards="menu"] .smd-stats {
+  gap: 0;
+  border: 0;
+  border-radius: 0.3rem;
+  background: #2a180d;
+}
+.smd-turn[data-cards="menu"] .smd-stats > div {
+  background: none;
+}
+.smd-turn[data-cards="menu"] .smd-stats > div + div {
+  border-left: 1px dashed rgb(236 171 102 / 0.4);
+}
+.smd-turn[data-cards="menu"] .smd-stats dd {
+  color: #ecab66;
+}
+.smd-turn[data-cards="menu"] .smd-stats dt {
+  color: #ecdcc8;
+}
+
+/* Boxes drawn with characters, their number set into the line. */
+.smd-turn[data-cards="ascii"] :is(.smd-card, .smd-stats) {
+  border: 1px dashed color-mix(in oklab, var(--primary) 58%, transparent);
+  border-radius: 0;
+  background: none;
+}
+.smd-turn[data-cards="ascii"] .smd-card-index {
+  position: absolute;
+  top: -0.65em;
+  left: 1rem;
+  margin: 0;
+  padding-inline: 0.5rem;
+  background: var(--background);
+}
+.smd-turn[data-cards="ascii"] .smd-card-index::before {
+  content: "[";
+}
+.smd-turn[data-cards="ascii"] .smd-card-index::after {
+  content: "]";
+}
+.smd-turn[data-cards="ascii"] .smd-cards {
+  row-gap: 1.75rem;
+}
+.smd-turn[data-cards="ascii"] .smd-stats > div {
+  background: none;
+}
+.smd-turn[data-cards="ascii"] .smd-stats dd {
+  color: var(--smd-highlight);
+}
+
+/* --- Quotations ---------------------------------------------------------------------- */
+
+.smd-turn:is([data-quote="centred"], [data-quote="ruled"], [data-quote="mark"], [data-quote="bubble"], [data-quote="prompt"]) .smd-pull {
+  border-left: 0;
+}
+.smd-turn[data-quote="centred"] .smd-section:not([data-layout="quote"]) .smd-pull {
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 3vw, 2.5rem) 0;
+  text-align: center;
+}
+.smd-turn[data-quote="centred"] .smd-pull blockquote {
+  font-style: italic;
+}
+.smd-turn[data-quote="centred"] .smd-pull figcaption {
+  justify-content: center;
+}
+.smd-turn[data-quote="centred"] .smd-section:not([data-layout="quote"]) .smd-pull::before {
+  content: "";
+  display: block;
+  width: 9rem;
+  height: 0.9rem;
+  margin: 0 auto 1.25rem;
+  background: color-mix(in oklab, var(--smd-highlight, var(--primary)) 80%, var(--foreground));
+  -webkit-mask: var(--smd-art-ornament) center / contain no-repeat;
+  mask: var(--smd-art-ornament) center / contain no-repeat;
+}
+/* Capitals have no italics worth the name, and a paragraph of them is hard going: quotations take the text face. */
+.smd-turn[data-headings="numeral"] .smd-pull blockquote,
+.smd-turn[data-headings="hash"] .smd-pull blockquote {
+  font-family: var(--smd-font-body);
+  letter-spacing: 0;
+}
+.smd-turn[data-quote="mark"] .smd-section:not([data-layout="quote"]) .smd-pull {
+  padding: 0 0 0 clamp(3.75rem, 7vw, 6rem);
+}
+.smd-turn[data-quote="mark"] .smd-section:not([data-layout="quote"]) .smd-pull::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.35rem;
+  width: clamp(2.5rem, 5vw, 4.25rem);
+  aspect-ratio: 60 / 44;
+  background: color-mix(in oklab, var(--smd-highlight, var(--primary)) 70%, transparent);
+  -webkit-mask: var(--smd-art-quote) left top / contain no-repeat;
+  mask: var(--smd-art-quote) left top / contain no-repeat;
+}
+.smd-turn[data-quote="ruled"] .smd-section:not([data-layout="quote"]) .smd-pull {
+  padding: 1.4rem 0 1.5rem;
+  border-block: 0.3rem solid var(--primary);
+}
+.smd-turn[data-quote="ruled"] .smd-pull blockquote {
+  font-weight: 800;
+  color: var(--primary);
+}
+.smd-turn[data-quote="block"][data-column="stack"] .smd-pull blockquote {
+  font-weight: var(--smd-heading-weight);
+}
+.smd-turn[data-headings="plate"] .smd-pull blockquote {
+  font-weight: 700;
+}
+.smd-turn[data-headings="beam"] .smd-pull blockquote {
+  font-style: normal;
+}
+.smd-turn[data-highlight][data-quote="block"][data-cards="block"] .smd-section:not([data-layout="quote"]) .smd-flow .smd-pull {
+  max-width: none;
+  border: 0.25rem solid var(--smd-fg);
+  border-radius: 0;
+}
+.smd-turn[data-quote="block"] .smd-pull blockquote {
+  text-transform: var(--smd-caps, none);
+}
+/* Said out loud. */
+.smd-turn[data-quote="bubble"] .smd-section:not([data-layout="quote"]) .smd-pull {
+  width: fit-content;
+  max-width: 44rem;
+  margin-bottom: 4rem;
+  padding: 1.5rem 2rem;
+  border: 2.5px solid #261b00;
+  border-radius: 2rem;
+  background: #fff;
+  color: #261b00;
+  box-shadow: 0.3rem 0.3rem 0 #261b00;
+  --muted-foreground: #54460c;
+}
+.smd-turn[data-quote="bubble"] .smd-section:not([data-layout="quote"]) .smd-pull::after {
+  content: "";
+  position: absolute;
+  left: 2.75rem;
+  bottom: -0.95rem;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: solid #261b00;
+  border-width: 0 2.5px 2.5px 0;
+  background: #fff;
+  transform: skewX(-18deg) rotate(38deg);
+}
+.smd-turn[data-quote="bubble"] .smd-pull blockquote {
+  font-weight: 600;
+}
+.smd-turn[data-quote="prompt"] .smd-section:not([data-layout="quote"]) .smd-pull {
+  padding: 0 0 0 2.25rem;
+}
+.smd-turn[data-quote="prompt"] .smd-section:not([data-layout="quote"]) .smd-pull::before {
+  content: ">";
+  position: absolute;
+  left: 0;
+  top: -0.05em;
+  font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem);
+  font-weight: 600;
+  color: var(--smd-highlight);
+}
+.smd-turn[data-quote="prompt"] .smd-pull blockquote {
+  font-size: clamp(1.125rem, 0.95rem + 0.9vw, 1.5rem);
+  color: var(--smd-highlight);
+}
+
+/* --- Tables and charts ------------------------------------------------------------------ */
+
+/* Charts on a page of deep colour are drawn on a panel of their own. */
+.smd-turn[data-plot="card"] .smd-chart,
+.smd-turn[data-plot="card"] .smd-barlist {
+  padding: clamp(0.75rem, 1.8vw, 1.5rem);
+  border-radius: calc(var(--radius) * 1.6);
+  background: var(--card);
+}
+.smd-turn[data-plot="card"] .smd-chart .smd-barlist {
+  padding: 0;
+}
+.smd-turn[data-plot="card"][data-cards="sticker"] .smd-chart {
+  border: 2.5px solid #261b00;
+  box-shadow: 0.3rem 0.3rem 0 #261b00;
+}
+.smd-turn[data-plot="card"][data-cards="sheet"] .smd-chart {
+  border: 1.5px solid var(--primary);
+}
+.smd-turn[data-plot="card"] .smd-table-scroll {
+  background: var(--card);
+}
+
+.smd-turn[data-table="ruled"] .smd-table-scroll {
+  border: 0;
+  border-block: 2px solid var(--foreground);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.smd-turn[data-table="ruled"] .smd-table-scroll th {
+  background: none;
+  border-bottom-color: var(--foreground);
+}
+.smd-turn[data-table="ruled"] .smd-table-scroll :where(th, td):first-child {
+  padding-left: 0;
+}
+.smd-turn[data-table="striped"] .smd-table-scroll {
+  border: 0;
+}
+.smd-turn[data-table="striped"] .smd-table-scroll :where(th, td) {
+  border-bottom: 0;
+}
+.smd-turn[data-table="striped"] .smd-table-scroll th {
+  background: none;
+  color: var(--primary);
+}
+.smd-turn[data-table="striped"] .smd-table-scroll tbody tr:nth-child(odd) {
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+}
+.smd-turn[data-table="striped"] .smd-table-scroll td:first-child {
+  border-radius: 1rem 0 0 1rem;
+  font-weight: 600;
+}
+.smd-turn[data-table="striped"] .smd-table-scroll td:last-child {
+  border-radius: 0 1rem 1rem 0;
+}
+.smd-turn[data-table="striped"][data-cards="postcard"] .smd-table-scroll td {
+  border-radius: 0;
+}
+.smd-turn[data-table="heavy"] .smd-table-scroll {
+  border-width: 0.1875rem;
+  border-color: var(--foreground);
+  background: var(--card);
+}
+.smd-turn[data-table="heavy"] .smd-table-scroll th {
+  background: #15181a;
+  color: #fff;
+}
+.smd-turn.dark[data-table="heavy"] .smd-table-scroll {
+  border-color: color-mix(in oklab, var(--foreground) 45%, transparent);
+}
+.smd-turn[data-table="heavy"][data-cards="block"] .smd-table-scroll {
+  border-radius: 0;
+}
+.smd-turn[data-table="dashed"] .smd-table-scroll {
+  border: 1px dashed color-mix(in oklab, var(--foreground) 45%, transparent);
+  border-radius: calc(var(--radius) * 0.6);
+}
+.smd-turn[data-table="dashed"] .smd-table-scroll :where(th, td) {
+  border-bottom: 1px dashed color-mix(in oklab, var(--foreground) 30%, transparent);
+}
+.smd-turn[data-table="dashed"] .smd-table-scroll th {
+  background: none;
+}
+
+/* --- List markers ------------------------------------------------------------------------ */
+
+.smd-turn[data-marker] ul.smd-list-feature .smd-list-marker {
+  -webkit-mask: var(--marker, none) center / contain no-repeat;
+  mask: var(--marker, none) center / contain no-repeat;
+}
+.smd-turn[data-marker="square"] ul.smd-list-feature .smd-list-marker {
+  border-radius: 0;
+}
+.smd-turn[data-marker="dash"] ul.smd-list-feature .smd-list-marker {
+  width: 1.1em;
+  height: 1px;
+  border-radius: 0;
+  transform: translateY(-0.32em);
+}
+.smd-turn[data-marker="diamond"] ul.smd-list-feature .smd-list-marker {
+  border-radius: 0;
+  background: color-mix(in oklab, var(--smd-highlight, var(--primary)) 82%, var(--foreground));
+  transform: translateY(-0.12em) rotate(45deg) scale(0.9);
+}
+.smd-turn[data-marker="leaf"] ul.smd-list-feature .smd-list-marker {
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 0 100% 0 100%;
+  transform: none;
+}
+.smd-turn[data-marker="ring"] ul.smd-list-feature .smd-list-marker {
+  width: 0.7em;
+  height: 0.7em;
+  border: 2px solid var(--primary);
+  background: none;
+  transform: none;
+}
+.smd-turn[data-marker="arrow"] ul.smd-list-feature .smd-list-marker {
+  --marker: var(--smd-art-arrow);
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 0;
+  transform: translateY(0.15em);
+}
+.smd-turn[data-marker="bright"] ul.smd-list-feature .smd-list-marker {
+  width: 0.8em;
+  height: 0.8em;
+  background: #ff5e8a;
+  transform: none;
+}
+.smd-turn[data-marker="bright"] ul.smd-list-feature > li:nth-child(3n + 2) .smd-list-marker {
+  background: #0f8fd0;
+}
+.smd-turn[data-marker="bright"] ul.smd-list-feature > li:nth-child(3n) .smd-list-marker {
+  background: #1f9e5c;
+}
+.smd-turn[data-marker="caret"] ul.smd-list-feature .smd-list-marker {
+  width: auto;
+  height: auto;
+  background: none;
+  transform: none;
+}
+.smd-turn[data-marker="caret"] ul.smd-list-feature .smd-list-marker::before {
+  content: "-";
+  font-family: var(--smd-font-mono);
+}
+.smd-turn:is([data-marker="caret"], [data-table="dashed"]) .smd-list-feature > li {
+  border-top-style: dashed;
+}
+}
+
+/* --- On a phone ------------------------------------------------------------------- */
+
+@media (max-width: 40rem) {
+  .smd-turn[data-cards="bento"] .smd-card {
+    min-height: 0;
+  }
+  .smd-turn[data-cards="bare"] .smd-card-index {
+    margin-bottom: 1.25rem;
+  }
+}

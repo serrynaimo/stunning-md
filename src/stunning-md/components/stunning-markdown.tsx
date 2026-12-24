@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 import { settledMarkdown, type Chat } from "../chat"
 import type { Classify } from "../classifier"
 import { chartThemeFor } from "../theme/chart"
-import { fontPairings, googleFontsUrl, themeChoice, themeVars } from "../theme/themes"
+import { fontPairings, googleFontsUrl, schemeOf, themeChoice, themeVars } from "../theme/themes"
 import type { Appearance, DocumentPlan, PaletteId, ThemeChoice, TocEntry } from "../types"
 import { ChatDock, SidebarContents } from "./chat-ui"
 import { StunningProvider, type StunningContext } from "./context"
@@ -181,7 +181,7 @@ function usePageColour(colour: string | null) {
 }
 
 /** The look of the chat itself — sidebar and input — whatever the turns are wearing. */
-const CHAT_THEME = themeChoice("ink")
+const CHAT_THEME: ThemeChoice = { ...themeChoice("ink"), fonts: "modern", formality: 0.7 }
 
 /** How much of a document that is still being written must be there before its theme is chosen, in characters. */
 const OPENING_LENGTH = 300
@@ -356,7 +356,7 @@ function Page({
       appearance,
       theme,
       chartTheme,
-      portal: { className: cn("smd-portal", appearance === "dark" && "dark"), style },
+      portal: { className: cn("smd-portal", schemeOf(theme.palette, appearance) === "dark" && "dark"), style },
       controls,
       setLayout: noop,
       setViz: noop,

@@ -4,6 +4,7 @@ import "./globals.css";
 import "katex/dist/katex.min.css";
 import "generative-charts/styles.css";
 import "@/stunning-md/stunning.css";
+import "@/stunning-md/theme/looks.css";
 import { homeIcon, tabIcon } from "./app-icon";
 
 const geistSans = Geist({

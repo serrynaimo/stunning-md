@@ -8,7 +8,7 @@ import { proseOf, toText } from "../analyze/text"
 import { judgeDocument, type Classify } from "../classifier"
 import { parseMarkdown } from "../parse"
 import { chartThemeFor } from "../theme/chart"
-import { fontPairings, googleFontsUrl, matchTheme, themeChoice, themes, themeVars } from "../theme/themes"
+import { findTheme, fontPairings, formAttributes, googleFontsUrl, matchTheme, schemeOf, themeChoice, themes, themeVars } from "../theme/themes"
 import type { Appearance, DocumentPlan, Judgements, PaletteId, SectionLayout, ThemeChoice, VizKind } from "../types"
 import { StunningProvider, type StunningContext } from "./context"
 import { HeroView } from "./hero"
@@ -296,7 +296,7 @@ export function TurnView({
 
   const theme = useMemo<ThemeChoice>(() => {
     const fromFrontmatter = parsed.frontmatter.theme
-    const picked = palettePick ?? (typeof fromFrontmatter === "string" && fromFrontmatter in themes ? (fromFrontmatter as PaletteId) : null)
+    const picked = palettePick ?? (typeof fromFrontmatter === "string" ? findTheme(fromFrontmatter) : null)
     const base = picked ? themeChoice(picked) : locking ? (locked ?? suggested) : suggested
     return { ...base, ...fixedTheme }
   }, [parsed, palettePick, locking, locked, suggested, fixedTheme])
@@ -353,6 +353,8 @@ export function TurnView({
   }, [bubble])
 
   const style = useMemo(() => themeVars(theme, appearance), [theme, appearance])
+  // A night theme is a dark page whatever the rest of the page is.
+  const dark = schemeOf(theme.palette, appearance) === "dark"
   const chartTheme = useMemo(() => chartThemeFor(theme), [theme])
   const setLayout = useCallback((section: string, layout: SectionLayout) => setLayouts((prev) => ({ ...prev, [section]: layout })), [])
   const setViz = useCallback((block: string, kind: VizKind) => setVizPicks((prev) => ({ ...prev, [block]: kind })), [])
@@ -363,12 +365,12 @@ export function TurnView({
       appearance,
       theme,
       chartTheme,
-      portal: { className: cn("smd-portal", appearance === "dark" && "dark"), style },
+      portal: { className: cn("smd-portal", dark && "dark"), style },
       controls,
       setLayout,
       setViz,
     }),
-    [resolveUrl, appearance, theme, chartTheme, style, controls, setLayout, setViz],
+    [resolveUrl, appearance, dark, theme, chartTheme, style, controls, setLayout, setViz],
   )
 
   return (
@@ -376,9 +378,11 @@ export function TurnView({
       <article
         ref={element}
         id={`${id}-turn`}
-        className="smd-turn"
+        className={cn("smd-turn", visible && dark && "dark")}
         style={visible ? style : pendingStyle}
         data-theme={visible ? theme.palette : undefined}
+        // Colours carry over to the plain and the markdown view; the rest of the look belongs to the designed page.
+        {...(visible && view === "designed" ? formAttributes(theme.palette) : undefined)}
         // Themes with a second colour set their quotations in it.
         data-highlight={visible && themes[theme.palette][appearance].highlight ? "" : undefined}
         data-fill={fill || undefined}

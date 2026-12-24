@@ -17,6 +17,8 @@ export type PaletteTokens = {
    * inside an article — so the page has more than one note to play.
    */
   highlight?: { bg: string; fg: string }
+  /** The colours of a `block` cover, where it is not simply the accent: a colour too bright to set links in can still open the page. */
+  cover?: { bg: string; fg: string }
 }
 
 /**
@@ -33,23 +35,73 @@ export type ChartStyle = "linework" | "instrument" | "soft" | "flat"
  */
 export type HeroTone = "wash" | "block" | "ink"
 
-/** The families the themes fall into by subject — how the picker is arranged. */
-export type ThemeTopic = "writing" | "official" | "technology" | "lifestyle" | "wellbeing" | "culture"
+/**
+ * What a theme does with the page beyond colour and type. Each value names a
+ * treatment in `looks.css`; together they are what keeps two themes with similar
+ * colours from being the same page twice.
+ */
+export type ThemeForm = {
+  /** What the page is made of. */
+  ground: "plain" | "fibre" | "kraft" | "dots" | "polka" | "grid" | "glow" | "stars" | "scanlines"
+  /** What is drawn on a text-led hero. */
+  cover:
+    | "letter"
+    | "void"
+    | "sweep"
+    | "hills"
+    | "sky"
+    | "panel"
+    | "ticks"
+    | "frame"
+    | "title-page"
+    | "drawing"
+    | "aurora"
+    | "arch"
+    | "window-light"
+    | "confetti"
+    | "masthead"
+    | "hazard"
+    | "waves"
+    | "curtain"
+    | "billboard"
+    | "label"
+    | "prompt"
+  align: "start" | "centre"
+  /** `aside` hangs headings beside the text, `book` sets one narrow centred column, `stack` puts headings on top of the full width. */
+  column: "aside" | "book" | "stack"
+  headings: "plain" | "rule" | "topline" | "sprig" | "sunrise" | "spot" | "index" | "numeral" | "pilcrow" | "balloon" | "beam" | "vow" | "swash" | "plate" | "ripple" | "ornament" | "boxed" | "double" | "hash"
+  cards: "rule" | "lift" | "fill" | "postcard" | "bento" | "ticks" | "frame" | "catalogue" | "sheet" | "glass" | "petal" | "bare" | "sticker" | "column" | "plate" | "bubble" | "playbill" | "block" | "menu" | "ascii"
+  quote: "bar" | "block" | "centred" | "mark" | "ruled" | "bubble" | "prompt"
+  table: "box" | "ruled" | "striped" | "heavy" | "dashed"
+  marker: "dot" | "square" | "dash" | "diamond" | "leaf" | "ring" | "arrow" | "bright" | "caret"
+  /** How much air there is between sections. */
+  pace: "close" | "even" | "open"
+  /** Charts are drawn on the page itself, or on a panel of the card colour — for pages too deep in tone to plot on. */
+  plot: "page" | "card"
+  /** The first paragraph of the first section opens with a large initial. */
+  initial?: boolean
+}
 
-export const themeTopics: { id: ThemeTopic; name: string }[] = [
-  { id: "writing", name: "Writing" },
-  { id: "official", name: "Business & official" },
-  { id: "technology", name: "Technology" },
-  { id: "lifestyle", name: "Places & lifestyle" },
-  { id: "wellbeing", name: "Nature & health" },
-  { id: "culture", name: "Culture & play" },
+/** The families the themes fall into by how they feel — how the picker is arranged. */
+export type ThemeMood = "calm" | "warm" | "crisp" | "grand" | "bold" | "after-dark"
+
+export const themeMoods: { id: ThemeMood; name: string }[] = [
+  { id: "calm", name: "Calm" },
+  { id: "warm", name: "Warm" },
+  { id: "crisp", name: "Crisp" },
+  { id: "grand", name: "Grand" },
+  { id: "bold", name: "Bold" },
+  { id: "after-dark", name: "After dark" },
 ]
 
 export type Theme = {
   id: PaletteId
+  /** What readers pick it by: a name that calls up the look, not a colour or a subject. */
   name: string
-  /** The family of subjects it belongs to. */
-  topic: ThemeTopic
+  /** The family it belongs to. */
+  mood: ThemeMood
+  /** Its feeling in two words, beside the name in the picker. */
+  feel: string
   /**
    * How it looks and feels: its colours, its type, then its mood in a few words —
    * and all the classifier reads when choosing one. Name no subjects: a theme is
@@ -68,11 +120,17 @@ export type Theme = {
   chart: ChartStyle
   /** How the opening of the page is set off from the rest. */
   hero: HeroTone
+  /** Its ground, cover, headings, cards and the rest of what makes it a look of its own. */
+  form: ThemeForm
+  /** A look that only exists after dark: `light` is then its dusk rather than its day, and is drawn as a dark page. */
+  night?: boolean
   /** Fallback matching when no classifier is configured. */
   keywords: RegExp
   light: PaletteTokens
   dark: PaletteTokens
 }
+
+type Pair = [bg: string, fg: string]
 
 const tokens = (
   bg: string,
@@ -82,8 +140,7 @@ const tokens = (
   border: string,
   accent: string,
   accentFg: string,
-  highlight?: string,
-  highlightFg?: string,
+  extra: { highlight?: Pair; cover?: Pair } = {},
 ): PaletteTokens => ({
   bg,
   surface,
@@ -92,303 +149,369 @@ const tokens = (
   border,
   accent,
   accentFg,
-  ...(highlight && highlightFg ? { highlight: { bg: highlight, fg: highlightFg } } : {}),
+  ...(extra.highlight ? { highlight: { bg: extra.highlight[0], fg: extra.highlight[1] } } : {}),
+  ...(extra.cover ? { cover: { bg: extra.cover[0], fg: extra.cover[1] } } : {}),
 })
 
 export const themes: Record<PaletteId, Theme> = {
+  // A letter kept in a drawer: soft paper, a postmark, one quiet column.
   paper: {
     id: "paper",
-    name: "Paper",
-    topic: "writing",
+    name: "Old Letters",
+    mood: "warm",
+    feel: "gentle, nostalgic",
     description: "warm cream and terracotta, bookish serif; intimate, gentle, nostalgic",
-    look: "cream paper, terracotta accent",
+    look: "cream letter paper, terracotta postmark",
     fonts: "editorial",
-    formality: 0.5,
+    formality: 0.6,
     chart: "flat",
     hero: "wash",
+    form: { ground: "fibre", cover: "letter", align: "start", column: "book", headings: "plain", cards: "rule", quote: "centred", table: "ruled", marker: "dash", pace: "even", plot: "page", initial: true },
     keywords: /\b(essay|story|chapter|novel|memoir|poem|letter|journal|philosophy|opinion|notebook|writing)\b/gi,
-    light: tokens("#f5eedf", "#ebe1cc", "#1f1b16", "#4e473c", "#d6c9b0", "#a23f17", "#ffffff"),
-    dark: tokens("#1b1612", "#29221b", "#f3ecdf", "#b8ad9d", "#3f352a", "#f0a070", "#1a120c"),
+    light: tokens("#f8efde", "#fffaf0", "#2a2019", "#53463a", "#dbcab0", "#a23f17", "#ffffff"),
+    dark: tokens("#1c1713", "#2a231c", "#f3ecdf", "#bdb1a0", "#43392e", "#f0a070", "#1a120c"),
   },
+  // An empty room: thin type, a great deal of nothing, hairlines.
   ink: {
     id: "ink",
-    name: "Ink",
-    topic: "writing",
+    name: "Stark",
+    mood: "calm",
+    feel: "silent, austere",
     description: "stark black and white; silent, mournful, austere, modernist, future",
-    look: "white page, black cover, no colour",
-    fonts: "modern",
-    formality: 0.7,
+    look: "white page, tall black cover, no colour",
+    fonts: "austere",
+    formality: 1,
     chart: "linework",
     hero: "ink",
+    form: { ground: "plain", cover: "void", align: "start", column: "aside", headings: "topline", cards: "rule", quote: "bar", table: "ruled", marker: "square", pace: "open", plot: "page" },
     keywords: /\b(design|minimal|typography|studio|portfolio|notes|memo|manifesto)\b/gi,
     light: tokens("#ffffff", "#f1f1f2", "#000000", "#505056", "#d4d4d8", "#111111", "#ffffff"),
     dark: tokens("#000000", "#161618", "#ffffff", "#a8a8b0", "#2e2e33", "#f4f4f5", "#0a0a0a"),
   },
+  // The annual report of a company that is doing well.
   ocean: {
     id: "ocean",
-    name: "Ocean",
-    topic: "official",
+    name: "Boardroom",
+    mood: "crisp",
+    feel: "confident, polished",
     description: "cool blue and amber; confident, polished, successful",
-    look: "cool white, corporate blue cover, amber",
-    fonts: "modern",
-    formality: 0.6,
+    look: "cool white, deep blue sweep, amber",
+    fonts: "polished",
+    formality: 0.45,
     chart: "soft",
     hero: "block",
+    form: { ground: "plain", cover: "sweep", align: "start", column: "aside", headings: "rule", cards: "lift", quote: "block", table: "box", marker: "dot", pace: "even", plot: "card" },
     keywords: /\b(revenue|profit|quarter|q[1-4]|market|investor|financial|growth|customers?|sales|strategy|kpi|forecast|budget|margin|earnings|business)\b/gi,
-    light: tokens("#eef4fa", "#dce8f4", "#0a1f33", "#374c63", "#bfd2e5", "#0a55a0", "#ffffff", "#f2b84b", "#0a1f33"),
-    dark: tokens("#0a1a30", "#12284a", "#eaf2fb", "#a0b6ce", "#24406b", "#6cb8ff", "#06121d", "#f2b84b", "#0a1a30"),
+    light: tokens("#eef4fa", "#ffffff", "#0a1f33", "#374c63", "#cbd9e8", "#0a55a8", "#ffffff", { highlight: ["#f5b93f", "#0a1f33"] }),
+    dark: tokens("#081527", "#11243f", "#eaf2fb", "#a4b9d0", "#223d61", "#6cb8ff", "#06121d", { highlight: ["#f5b93f", "#081527"], cover: ["#0b4a92", "#ffffff"] }),
   },
+  // A clearing: hills in layers, leaves for bullets, soft green cards.
   forest: {
     id: "forest",
-    name: "Forest",
-    topic: "wellbeing",
+    name: "Woodland",
+    mood: "calm",
+    feel: "fresh, peaceful",
     description: "sage and deep green; fresh, earthy, peaceful",
-    look: "sage green page, deep forest green",
-    fonts: "friendly",
-    formality: 0.35,
+    look: "sage page, layered green hills",
+    fonts: "earthy",
+    formality: 0.2,
     chart: "instrument",
     hero: "wash",
+    form: { ground: "fibre", cover: "hills", align: "start", column: "aside", headings: "sprig", cards: "fill", quote: "mark", table: "striped", marker: "leaf", pace: "even", plot: "page" },
     keywords: /\b(nature|climate|forest|garden|plants?|sustainab\w+|environment\w*|organic|wildlife|hiking|ecology|carbon|farm\w*|valley|trail)\b/gi,
-    light: tokens("#e3ecd8", "#f5f9ef", "#14241a", "#3c5040", "#c3d2b5", "#1f6b35", "#ffffff"),
-    dark: tokens("#0f2417", "#183422", "#e8f2e4", "#abc1ad", "#2b4b36", "#8fdc9c", "#0b160e"),
+    light: tokens("#e4ecd6", "#f6f9ee", "#14261b", "#3a4e3e", "#c1d0b0", "#1f6535", "#ffffff"),
+    dark: tokens("#0f2117", "#193224", "#e8f2e4", "#aec4b0", "#2d4c38", "#8fdc9c", "#0b160e"),
   },
+  // The last hour of a long drive along the sea.
   sunset: {
     id: "sunset",
-    name: "Sunset",
-    topic: "lifestyle",
+    name: "Golden Hour",
+    mood: "warm",
+    feel: "sun-warmed, carefree",
     description: "apricot and burnt orange, elegant serif; sun-warmed, adventurous, carefree",
-    look: "apricot page, burnt orange cover",
+    look: "apricot page, evening sky cover, low sun",
     fonts: "elegant",
-    formality: 0.4,
+    formality: 0.6,
     chart: "soft",
     hero: "block",
+    form: { ground: "glow", cover: "sky", align: "start", column: "stack", headings: "sunrise", cards: "postcard", quote: "mark", table: "striped", marker: "dot", pace: "even", plot: "page" },
     keywords: /\b(travel|trip|beach|hotel|festival|holiday|itinerary|adventure|temples?|shrine|guesthouse|city|walks?|journey|island)\b/gi,
-    light: tokens("#fde3cf", "#fff5ec", "#2a130a", "#694133", "#efc3a7", "#a32c0c", "#ffffff"),
-    dark: tokens("#24101a", "#361a27", "#fdeee6", "#cfa79b", "#4e2839", "#ff9a62", "#200e06"),
+    light: tokens("#fde0c9", "#fff8f0", "#2e130c", "#673f31", "#eec0a2", "#a8310e", "#ffffff"),
+    dark: tokens("#27111c", "#3a1c2a", "#fdeee6", "#d3ada1", "#54303f", "#ff9a62", "#200e06", { cover: ["#8f2a1c", "#fff3ea"] }),
   },
+  // Launch day: one big rounded panel, a bento of loud tiles.
   violet: {
     id: "violet",
-    name: "Violet",
-    topic: "technology",
+    name: "Ultraviolet",
+    mood: "bold",
+    feel: "upbeat, futuristic",
     description: "vivid purple and lime; bold, upbeat, futuristic",
-    look: "lavender page, vivid purple cover, lime",
-    fonts: "friendly",
-    formality: 0.25,
+    look: "lavender page, glowing purple panel, lime",
+    fonts: "future",
+    formality: 0,
     chart: "instrument",
     hero: "block",
+    form: { ground: "plain", cover: "panel", align: "start", column: "stack", headings: "spot", cards: "bento", quote: "block", table: "box", marker: "arrow", pace: "even", plot: "card" },
     keywords: /\b(product|startup|launch|ai|model|platform|features?|app|saas|creative|innovation|roadmap|pricing|beta)\b/gi,
-    light: tokens("#eae4ff", "#f8f5ff", "#17112e", "#4e456e", "#cdc2f4", "#5a2be0", "#ffffff", "#c8f560", "#17112e"),
-    dark: tokens("#170f3a", "#231856", "#f0ebff", "#b3a9db", "#382a78", "#b39dff", "#120b2a", "#c8f560", "#170f3a"),
+    light: tokens("#ece6ff", "#ffffff", "#17112e", "#4a4169", "#d0c5f6", "#5a2be0", "#ffffff", { highlight: ["#c8f560", "#17112e"] }),
+    dark: tokens("#130c30", "#20164e", "#f0ebff", "#b8aede", "#382a78", "#b39dff", "#120b2a", { highlight: ["#c8f560", "#130c30"], cover: ["#5426d6", "#ffffff"] }),
   },
+  // An instrument panel: corner ticks, a dot matrix, figures in line.
   terminal: {
     id: "terminal",
-    name: "Terminal",
-    topic: "technology",
+    name: "Control Room",
+    mood: "crisp",
+    feel: "cerebral, exact",
     description: "cool grey, dark slate, teal; crisp, cerebral, machine-like",
-    look: "cool grey, dark slate cover, teal, amber",
+    look: "cool grey dot matrix, dark slate cover, teal, amber",
     fonts: "technical",
-    formality: 0.6,
+    formality: 1,
     chart: "flat",
     hero: "ink",
+    form: { ground: "dots", cover: "ticks", align: "start", column: "aside", headings: "index", cards: "ticks", quote: "bar", table: "ruled", marker: "square", pace: "close", plot: "page" },
     keywords: /\b(install|npm|api|cli|usage|config\w*|repository|function|library|docker|git|sdk|endpoint|compile|typescript|python|server|deploy\w*)\b/gi,
-    light: tokens("#edf2f3", "#dde6e9", "#0b1a20", "#354c55", "#c0cfd4", "#0a6f6a", "#ffffff", "#ffb000", "#0b1a20"),
-    dark: tokens("#0a1114", "#131f24", "#e2ecef", "#97acb5", "#22333b", "#45dcc2", "#04201b", "#ffb000", "#0a1114"),
+    light: tokens("#e8edef", "#f7fafa", "#0b1a20", "#33454d", "#b9c7cd", "#0a6661", "#ffffff", { highlight: ["#ffb000", "#0b1a20"] }),
+    dark: tokens("#0a1114", "#131f24", "#e2ecef", "#9db1ba", "#273a43", "#45dcc2", "#04201b", { highlight: ["#ffb000", "#0a1114"] }),
   },
+  // A charter: capitals cut in stone, gold frames, Roman numerals.
   chambers: {
     id: "chambers",
-    name: "Chambers",
-    topic: "official",
+    name: "Ceremony",
+    mood: "grand",
+    feel: "stately, prestigious",
     description: "ivory, navy and gold, classic serif; stately, ceremonial, prestigious",
-    look: "ivory, navy cover, gold",
-    fonts: "classic",
-    formality: 0.9,
+    look: "ivory, navy cover in a gold frame",
+    fonts: "inscription",
+    formality: 1,
     chart: "flat",
     hero: "block",
+    form: { ground: "plain", cover: "frame", align: "centre", column: "aside", headings: "numeral", cards: "frame", quote: "centred", table: "ruled", marker: "diamond", pace: "even", plot: "page" },
     keywords: /\b(agreement|contract|clause|shall|court|law|legal|policy|regulation|act|statute|party|parties|compliance|hereby|pursuant|terms)\b/gi,
-    light: tokens("#f6f1e4", "#ebe3cf", "#111a2e", "#3f485c", "#d1c7ad", "#1f3a6e", "#ffffff", "#c9a54f", "#111a2e"),
-    dark: tokens("#0e1526", "#18223b", "#efe9da", "#a8aebd", "#2b3654", "#d4b46a", "#1a1405", "#27468a", "#f4eee0"),
+    light: tokens("#faf6ea", "#fffdf6", "#111a2e", "#3f485c", "#d8ccac", "#1c3566", "#ffffff", { highlight: ["#c9a54f", "#111a2e"] }),
+    dark: tokens("#0d1424", "#172139", "#efe9da", "#adb3c2", "#2f3b5a", "#d4b46a", "#1a1405", { highlight: ["#c9a54f", "#0d1424"], cover: ["#152648", "#f6efdc"] }),
   },
+  // The title page of an old book, rubricated.
   academia: {
     id: "academia",
-    name: "Academia",
-    topic: "official",
+    name: "Old Library",
+    mood: "grand",
+    feel: "learned, antique",
     description: "parchment and oxblood, old-style serif; learned, antique, contemplative",
-    look: "parchment, oxblood red",
+    look: "aged parchment, oxblood rubrics, ruled title page",
     fonts: "scholarly",
-    formality: 0.9,
+    formality: 1,
     chart: "linework",
     hero: "wash",
+    form: { ground: "fibre", cover: "title-page", align: "centre", column: "book", headings: "pilcrow", cards: "catalogue", quote: "centred", table: "ruled", marker: "diamond", pace: "even", plot: "page", initial: true },
     keywords: /\b(research|study|abstract|hypothesis|methodology|findings|literature|thesis|theorem|proof|citation|journal|university|experiment)\b/gi,
-    light: tokens("#f3ebd6", "#e8dec2", "#1c1710", "#4d4536", "#d1c5a3", "#7b1e22", "#ffffff"),
-    dark: tokens("#1c1410", "#2a1e18", "#f1e8d3", "#b7aa8f", "#42322a", "#f09a94", "#240808"),
+    light: tokens("#eadcb8", "#f8efd8", "#20180e", "#483d2b", "#c4b081", "#771a1f", "#ffffff"),
+    dark: tokens("#1d150f", "#2c2119", "#f1e8d3", "#beb196", "#4a392c", "#f09a94", "#240808"),
   },
+  // A drawing sheet: graph paper, balloons, dimension lines.
   blueprint: {
     id: "blueprint",
     name: "Blueprint",
-    topic: "technology",
+    mood: "crisp",
+    feel: "inventive, engineered",
     description: "drafting blue, cobalt, marker yellow; inventive, structured, engineered",
-    look: "pale drafting blue, cobalt cover, marker yellow",
-    fonts: "geometric",
-    formality: 0.8,
+    look: "graph paper, cobalt drawing sheet, marker yellow",
+    fonts: "drafting",
+    formality: 1,
     chart: "flat",
     hero: "block",
+    form: { ground: "grid", cover: "drawing", align: "start", column: "aside", headings: "balloon", cards: "sheet", quote: "block", table: "box", marker: "square", pace: "even", plot: "card" },
     keywords: /\b(specification|architecture|system|design doc|requirements?|protocol|diagram|engineering|hardware|sensor|circuit|tolerance|proposal|rfc)\b/gi,
-    light: tokens("#dee8fb", "#f4f8ff", "#0a1836", "#394a6f", "#b7caee", "#1140c0", "#ffffff", "#ffd54a", "#0a1836"),
-    dark: tokens("#0a1d4d", "#122a68", "#e6eeff", "#aabce3", "#24408c", "#8fb4ff", "#05102a", "#ffd54a", "#0a1d4d"),
+    light: tokens("#e0eafb", "#fbfdff", "#0a1836", "#394a6f", "#aec4ec", "#1140c0", "#ffffff", { highlight: ["#ffd54a", "#0a1836"] }),
+    dark: tokens("#0b2263", "#081949", "#eaf1ff", "#b9c9ee", "#3657a8", "#9cbdff", "#05102a", { highlight: ["#ffd54a", "#0b2263"], cover: ["#0f3cae", "#ffffff"] }),
   },
+  // The night sky, in both modes.
   midnight: {
     id: "midnight",
-    name: "Midnight",
-    topic: "culture",
+    name: "Night Sky",
+    mood: "after-dark",
+    feel: "mysterious, cosmic",
     description: "deep indigo, neon cyan and magenta; mysterious, nocturnal, cosmic",
-    look: "periwinkle, deep indigo cover, electric cyan, magenta",
-    fonts: "geometric",
-    formality: 0.4,
+    look: "starlit indigo, electric cyan, magenta",
+    fonts: "cosmic",
+    formality: 0.15,
     chart: "instrument",
-    hero: "ink",
+    hero: "wash",
+    night: true,
+    form: { ground: "stars", cover: "aurora", align: "start", column: "stack", headings: "beam", cards: "glass", quote: "centred", table: "ruled", marker: "ring", pace: "open", plot: "page" },
     keywords: /\b(space|galaxy|stars?|orbit|planet|astronom\w+|game|gaming|cyber\w*|future|sci-?fi|night|dark|dusk|cinematic|neon|milky way)\b/gi,
-    light: tokens("#e3e3fa", "#f5f5ff", "#100f2e", "#464572", "#c1c0ed", "#3a2bd0", "#ffffff", "#ff5ad6", "#100f2e"),
-    dark: tokens("#060620", "#101038", "#ecebff", "#a3a2d4", "#25256a", "#5ee6ff", "#03141a", "#ff5ad6", "#060620"),
+    light: tokens("#171445", "#232060", "#f1efff", "#c0bdee", "#3d3989", "#74e4ff", "#04121c", { highlight: ["#ff7ade", "#171445"] }),
+    dark: tokens("#060620", "#101038", "#ecebff", "#a9a8d8", "#27276c", "#5ee6ff", "#03141a", { highlight: ["#ff5ad6", "#060620"] }),
   },
+  // An invitation: an arch, italics, candlelight.
   rose: {
     id: "rose",
-    name: "Rose",
-    topic: "lifestyle",
+    name: "Candlelight",
+    mood: "warm",
+    feel: "romantic, tender",
     description: "blush pink and wine red, fine serif; romantic, cosy, festive, tender",
-    look: "blush pink page, deep rose",
+    look: "blush page, candle glow, wine red italics",
     fonts: "luxe",
-    formality: 0.3,
+    formality: 0,
     chart: "soft",
     hero: "wash",
+    form: { ground: "glow", cover: "arch", align: "centre", column: "book", headings: "vow", cards: "petal", quote: "centred", table: "ruled", marker: "diamond", pace: "open", plot: "page" },
     keywords: /\b(wedding|bride|beauty|fashion|skincare|romance|love|invitation|bouquet|engagement|anniversary|bridal)\b/gi,
-    light: tokens("#fbdfe3", "#fff4f5", "#2b1218", "#673e4e", "#eebcc5", "#a8234f", "#ffffff"),
-    dark: tokens("#2a0f1a", "#3b1826", "#fdeaee", "#d1a3b1", "#55263a", "#ff9bb8", "#2a0a14"),
+    light: tokens("#fae1e1", "#fff7f5", "#33121b", "#673c4a", "#ecc3c6", "#96193f", "#ffffff"),
+    dark: tokens("#280d17", "#3a1623", "#fdeaee", "#d6abb7", "#59283a", "#ff9bb8", "#2a0a14"),
   },
+  // A plaster wall with the evening sun on it.
   sand: {
     id: "sand",
-    name: "Sand",
-    topic: "lifestyle",
+    name: "Quiet Stone",
+    mood: "calm",
+    feel: "serene, understated",
     description: "stone beige and olive, fine serif; serene, tidy, understated luxury",
-    look: "stone beige, muted olive",
-    fonts: "luxe",
-    formality: 0.7,
+    look: "stone wall, slanting window light, olive",
+    fonts: "serene",
+    formality: 1,
     chart: "flat",
     hero: "wash",
+    form: { ground: "plain", cover: "window-light", align: "start", column: "aside", headings: "plain", cards: "bare", quote: "bar", table: "ruled", marker: "dash", pace: "open", plot: "page" },
     keywords: /\b(interior|furniture|ceramics?|craft|atelier|linen|slow living|minimalis[mt]|gallery|curated|artisan)\b/gi,
-    light: tokens("#e9e0cf", "#f6f1e6", "#25211a", "#4c4639", "#cdc1a8", "#525f27", "#ffffff"),
-    dark: tokens("#201d14", "#2d291d", "#f0e9d9", "#beb59c", "#433d2c", "#c3d184", "#171a08"),
+    light: tokens("#ddd5c7", "#ebe5da", "#25221c", "#443f35", "#c2b8a5", "#4b571f", "#ffffff"),
+    dark: tokens("#1f1d18", "#2b2822", "#eee8db", "#bdb5a4", "#464136", "#c3d184", "#171a08"),
   },
+  // Sticker sheet, polka dots, confetti.
   citrus: {
     id: "citrus",
-    name: "Citrus",
-    topic: "culture",
+    name: "Confetti",
+    mood: "bold",
+    feel: "playful, cheerful",
     description: "sunny yellow and orange, round letters; playful, cheerful, childlike",
-    look: "sunny yellow page, bold orange cover",
+    look: "sunny yellow polka dots, bright orange cover, sky blue",
     fonts: "rounded",
-    formality: 0.05,
+    formality: 0,
     chart: "instrument",
     hero: "block",
+    form: { ground: "polka", cover: "confetti", align: "start", column: "stack", headings: "swash", cards: "sticker", quote: "bubble", table: "heavy", marker: "bright", pace: "even", plot: "card" },
     keywords: /\b(kids?|children|school|classroom|play|fun|games?|party|club|camp|volunteers?|community|activities|learn\w*)\b/gi,
-    light: tokens("#ffe98a", "#fff8d6", "#1f1900", "#564c14", "#efcf4c", "#9e3400", "#ffffff"),
-    dark: tokens("#1f1a02", "#302805", "#fff8d0", "#c7bb7c", "#4a3f0c", "#ffd23f", "#1c1600"),
+    light: tokens("#ffe066", "#fffdf0", "#261b00", "#54460c", "#e6bd2e", "#a83800", "#ffffff", { highlight: ["#8edcff", "#261b00"], cover: ["#ff8f2b", "#261300"] }),
+    dark: tokens("#241c02", "#372c08", "#fff8d0", "#d0c484", "#5a4c12", "#ffd23f", "#1c1600", { highlight: ["#8edcff", "#241c02"], cover: ["#ff8f2b", "#261300"] }),
   },
+  // The front page on the worst day of the year.
   crimson: {
     id: "crimson",
-    name: "Crimson",
-    topic: "official",
+    name: "Front Page",
+    mood: "bold",
+    feel: "urgent, dramatic",
     description: "white newsprint, bold red; urgent, dramatic, tense",
-    look: "newsprint white, red masthead",
+    look: "newsprint white, black headline, red masthead",
     fonts: "gazette",
-    formality: 0.85,
+    formality: 1,
     chart: "flat",
-    hero: "block",
+    hero: "wash",
+    form: { ground: "plain", cover: "masthead", align: "start", column: "aside", headings: "topline", cards: "column", quote: "ruled", table: "ruled", marker: "square", pace: "close", plot: "page", initial: true },
     keywords: /\b(news|report(ed|er|ing)?|press release|journalis\w+|election|government|minister|breaking|investigation|headline|spokesperson|announced)\b/gi,
-    light: tokens("#ffffff", "#f4eded", "#110808", "#5a4c4c", "#dbcaca", "#ad0f1b", "#ffffff"),
-    dark: tokens("#120909", "#211313", "#f8efef", "#b9a6a6", "#3a2626", "#ff6b73", "#170204"),
+    light: tokens("#f9f7f3", "#efebe4", "#0f0b0b", "#4f4444", "#d3cac3", "#b00d1a", "#ffffff"),
+    dark: tokens("#120b0b", "#211515", "#f8efef", "#bfadad", "#3f2a2a", "#ff6b73", "#170204", { cover: ["#b00d1a", "#ffffff"] }),
   },
+  // Plant floor: hazard tape, bolted plates, stencil capitals.
   slate: {
     id: "slate",
-    name: "Slate",
-    topic: "official",
-    description: "steel grey, safety orange, sturdy slab; rugged, heavy-duty, industrial",
-    look: "steel grey, safety orange cover, hazard yellow",
-    fonts: "slab",
-    formality: 0.75,
+    name: "Heavy Duty",
+    mood: "crisp",
+    feel: "rugged, industrial",
+    description: "steel grey, safety orange, sturdy capitals; rugged, heavy-duty, industrial",
+    look: "steel grey, safety orange cover, hazard tape",
+    fonts: "industrial",
+    formality: 0.9,
     chart: "flat",
     hero: "block",
+    form: { ground: "plain", cover: "hazard", align: "start", column: "aside", headings: "plate", cards: "plate", quote: "block", table: "heavy", marker: "square", pace: "close", plot: "card" },
     keywords: /\b(manual|procedure|maintenance|safety|inspection|operations?|runbook|checklist|equipment|construction|logistics|warehouse|incident)\b/gi,
-    light: tokens("#dfe4e8", "#f2f5f7", "#121b21", "#3c4a53", "#bac6cd", "#9a3a07", "#ffffff", "#ffd400", "#121b21"),
-    dark: tokens("#12181c", "#1d262c", "#e5ecf0", "#a4b2bb", "#313e47", "#ff9248", "#1e0d02", "#ffd400", "#12181c"),
+    light: tokens("#ced5d9", "#eef1f3", "#11181d", "#333e45", "#a4b0b7", "#863200", "#ffffff", { highlight: ["#ffd400", "#11181d"], cover: ["#ff7a1c", "#160d05"] }),
+    dark: tokens("#14191d", "#212a30", "#e5ecf0", "#aab7bf", "#3a4851", "#ff9248", "#1e0d02", { highlight: ["#ffd400", "#14191d"], cover: ["#ff7a1c", "#160d05"] }),
   },
+  // Shallow water in the morning.
   lagoon: {
     id: "lagoon",
     name: "Lagoon",
-    topic: "wellbeing",
+    mood: "calm",
+    feel: "airy, soothing",
     description: "aqua, teal and coral; airy, soothing, refreshing",
-    look: "aqua page, calm teal, coral",
-    fonts: "modern",
-    formality: 0.45,
-    chart: "instrument",
+    look: "pale aqua, slow waves, coral",
+    fonts: "airy",
+    formality: 0,
+    chart: "soft",
     hero: "wash",
+    form: { ground: "glow", cover: "waves", align: "start", column: "stack", headings: "ripple", cards: "bubble", quote: "mark", table: "striped", marker: "ring", pace: "open", plot: "page" },
     keywords: /\b(health\w*|medical|patients?|clinic\w*|treatment|symptoms?|doctor|nurse|therapy|wellness|wellbeing|diagnos\w+|care|vaccine)\b/gi,
-    light: tokens("#d6f0f1", "#f3fbfb", "#08242a", "#305258", "#acd9dc", "#086673", "#ffffff", "#ff7a66", "#08242a"),
-    dark: tokens("#062a31", "#0c3a43", "#e2f6f7", "#a4cbd0", "#18525b", "#5fdbe6", "#031a1d", "#ff8a78", "#062a31"),
+    light: tokens("#d9f3f2", "#fbffff", "#08262c", "#30535a", "#a9dbdc", "#07646d", "#ffffff", { highlight: ["#ff8b76", "#08262c"] }),
+    dark: tokens("#062a31", "#0d3d47", "#e2f6f7", "#abd1d5", "#1b5963", "#5fdbe6", "#031a1d", { highlight: ["#ff8b76", "#062a31"] }),
   },
+  // Red plush and gilt, five minutes before curtain.
   plum: {
     id: "plum",
-    name: "Plum",
-    topic: "culture",
+    name: "Velvet",
+    mood: "grand",
+    feel: "theatrical, opulent",
     description: "mauve, deep plum and gold; theatrical, opulent, sensual",
-    look: "orchid mauve page, deep plum cover, gold",
-    fonts: "elegant",
-    formality: 0.5,
+    look: "mauve page, plum velvet curtain, gold",
+    fonts: "opera",
+    formality: 0.7,
     chart: "soft",
     hero: "block",
+    form: { ground: "plain", cover: "curtain", align: "centre", column: "aside", headings: "ornament", cards: "playbill", quote: "block", table: "ruled", marker: "diamond", pace: "even", plot: "page" },
     keywords: /\b(art|artist|music|concert|theatre|theater|film|exhibition|gallery|opera|dance|festival|programme|culture|orchestra)\b/gi,
-    light: tokens("#f0dcee", "#fbf3fa", "#24101f", "#5b3e55", "#dbbdd6", "#7a1f6b", "#ffffff", "#e2b23a", "#24101f"),
-    dark: tokens("#221023", "#331a35", "#f7e9f3", "#c6a6bf", "#4d2b4e", "#f3addc", "#2a0a22", "#e2b23a", "#221023"),
+    light: tokens("#ecd6e8", "#fbf3fa", "#280f23", "#583a51", "#d3b0cd", "#6c1a5e", "#ffffff", { highlight: ["#e0b346", "#280f23"], cover: ["#5a1450", "#fff3e0"] }),
+    dark: tokens("#1f0c20", "#331733", "#f7e9f3", "#ccaec6", "#532f53", "#f3addc", "#2a0a22", { highlight: ["#e0b346", "#1f0c20"], cover: ["#4c1145", "#fff3e0"] }),
   },
+  // Fly-posted overnight.
   poster: {
     id: "poster",
-    name: "Poster",
-    topic: "culture",
+    name: "Billboard",
+    mood: "bold",
+    feel: "loud, defiant",
     description: "huge headlines, electric blue, neon yellow; loud, athletic, defiant",
-    look: "stark black and white, electric blue block, neon yellow",
+    look: "stark black and white, electric blue billboard, neon yellow",
     fonts: "poster",
     formality: 1,
     chart: "flat",
     hero: "block",
+    form: { ground: "plain", cover: "billboard", align: "start", column: "stack", headings: "boxed", cards: "block", quote: "block", table: "heavy", marker: "arrow", pace: "close", plot: "page" },
     keywords: /\b(event|tickets?|match|league|team|championship|tournament|race|drop|lineup|kick-?off|season|score|win)\b/gi,
-    light: tokens("#ffffff", "#efefef", "#000000", "#4d4d4d", "#111111", "#1a3cff", "#ffffff", "#e8ff3a", "#000000"),
-    dark: tokens("#000000", "#151515", "#ffffff", "#b0b0b0", "#5a5a5a", "#e8ff3a", "#101400", "#1a3cff", "#ffffff"),
+    light: tokens("#ffffff", "#f0f0f0", "#000000", "#4d4d4d", "#111111", "#1a3cff", "#ffffff", { highlight: ["#e8ff3a", "#000000"] }),
+    dark: tokens("#000000", "#171717", "#ffffff", "#b4b4b4", "#5a5a5a", "#e8ff3a", "#101400", { highlight: ["#1a3cff", "#ffffff"] }),
   },
+  // A bag of beans: kraft paper, a dark roast label, wood type.
   espresso: {
     id: "espresso",
-    name: "Espresso",
-    topic: "lifestyle",
+    name: "Dark Roast",
+    mood: "warm",
+    feel: "rustic, hearty",
     description: "dark roasted brown and caramel, slab serif; rustic, hearty, savoury",
-    look: "latte page, dark roast cover, caramel",
-    fonts: "slab",
-    formality: 0.5,
+    look: "kraft paper, dark roast cover, caramel stamp",
+    fonts: "woodtype",
+    formality: 0.85,
     chart: "flat",
     hero: "ink",
+    form: { ground: "kraft", cover: "label", align: "start", column: "aside", headings: "double", cards: "menu", quote: "mark", table: "dashed", marker: "dot", pace: "even", plot: "card" },
     keywords: /\b(recipe|food|restaurant|cook\w*|bak\w+|coffee|cafe|menu|ingredients?|wine|taste|kitchen|dinner|chef|flavou?r)\b/gi,
-    light: tokens("#ecdcc6", "#f8efe2", "#2a180d", "#574031", "#d5bea1", "#8a4310", "#ffffff"),
-    dark: tokens("#1f130b", "#2e1e13", "#f5e8d9", "#c1a994", "#46311f", "#ecab66", "#241204"),
+    light: tokens("#dcc29b", "#f8edda", "#26150a", "#442e1d", "#b9996b", "#78340a", "#ffffff"),
+    dark: tokens("#1d120b", "#2f2015", "#f5e8d9", "#c9b29d", "#4d3825", "#ecab66", "#241204"),
   },
+  // A screen that has been on since 1983 — in both modes.
   console: {
     id: "console",
-    name: "Console",
-    topic: "technology",
+    name: "Hacker",
+    mood: "after-dark",
+    feel: "raw, retro",
     description: "black screen, phosphor green, monospace; raw, terse, retro hacker",
     look: "black screen, phosphor green, amber",
-    fonts: "mono",
-    formality: 0.95,
+    fonts: "phosphor",
+    formality: 1,
     chart: "linework",
-    hero: "ink",
+    hero: "wash",
+    night: true,
+    form: { ground: "scanlines", cover: "prompt", align: "start", column: "stack", headings: "hash", cards: "ascii", quote: "prompt", table: "dashed", marker: "caret", pace: "close", plot: "page" },
     keywords: /\b(changelog|release notes|patch|exploit|vulnerabilit\w+|cve|payload|shell|kernel|stack trace|commit|binary|ctf|debug\w*)\b/gi,
-    light: tokens("#e8f0e1", "#f5f9f1", "#0c160b", "#40543b", "#c2d3b6", "#17701a", "#ffffff", "#ffb000", "#0c160b"),
-    dark: tokens("#030803", "#0b150b", "#d7f5d0", "#88aa82", "#1d331d", "#5cf25c", "#021002", "#ffb000", "#030803"),
+    light: tokens("#07140b", "#0e2214", "#d6fbd0", "#98c493", "#28502f", "#5cf25c", "#021002", { highlight: ["#ffb000", "#07140b"] }),
+    dark: tokens("#020602", "#0a140a", "#cdf5c6", "#8bb385", "#1f3a20", "#5cf25c", "#021002", { highlight: ["#ffb000", "#020602"] }),
   },
 }
 
@@ -407,6 +530,16 @@ export type FontPairing = {
   headingWeight: number
   /** Heading letter-spacing in em. */
   tracking: number
+  /** Heading size against the others: a wide face is set smaller, a condensed one larger. Default 1. */
+  scale?: number
+  /** Heading line height at display size. Default 1.02. */
+  leading?: number
+  /** Headings are set in capitals. */
+  caps?: boolean
+  /** Text size against the others. Default 1. */
+  bodyScale?: number
+  /** Holds the face to one optical size: a Didone cut for headlines loses its hairlines on a screen. */
+  opticalSize?: number
 }
 
 const MONO = `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`
@@ -422,7 +555,7 @@ export const fontPairings: Record<FontPairingId, FontPairing> = {
     heading: `"Fraunces", ${SERIF}`,
     body: `"Newsreader", ${SERIF}`,
     mono: MONO,
-    google: ["Fraunces:opsz,wght@9..144,400..700", "Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600", MONO_GOOGLE],
+    google: ["Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700", "Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600", MONO_GOOGLE],
     headingWeight: 560,
     tracking: -0.02,
   },
@@ -517,24 +650,25 @@ export const fontPairings: Record<FontPairingId, FontPairing> = {
   rounded: {
     id: "rounded",
     name: "Rounded",
-    look: "Nunito, rounded sans",
-    heading: `"Nunito", ${SANS}`,
-    body: `"Nunito Sans", ${SANS}`,
+    look: "Fredoka, round and bouncy",
+    heading: `"Fredoka", "Nunito", ${SANS}`,
+    body: `"Nunito", ${SANS}`,
     mono: MONO,
-    google: ["Nunito:wght@400;600;700;800;900", "Nunito+Sans:ital,wght@0,400;0,600;0,700;1,400", MONO_GOOGLE],
-    headingWeight: 800,
-    tracking: -0.02,
+    google: ["Fredoka:wght@400..700", "Nunito:ital,wght@0,400..800;1,400..800", MONO_GOOGLE],
+    headingWeight: 650,
+    tracking: -0.01,
   },
   gazette: {
     id: "gazette",
     name: "Gazette",
-    look: "DM Serif Display, newspaper serif",
-    heading: `"DM Serif Display", ${SERIF}`,
-    body: `"Libre Franklin", ${SANS}`,
+    look: "Playfair Display Black, newspaper serif",
+    heading: `"Playfair Display", ${SERIF}`,
+    body: `"Source Serif 4", ${SERIF}`,
     mono: MONO,
-    google: ["DM+Serif+Display:ital@0;1", "Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,400", MONO_GOOGLE],
-    headingWeight: 400,
-    tracking: -0.01,
+    google: ["Playfair+Display:ital,wght@0,400..900;1,400..900", "Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700", MONO_GOOGLE],
+    headingWeight: 900,
+    tracking: -0.025,
+    leading: 0.98,
   },
   slab: {
     id: "slab",
@@ -550,13 +684,16 @@ export const fontPairings: Record<FontPairingId, FontPairing> = {
   poster: {
     id: "poster",
     name: "Poster",
-    look: "Archivo Black, heavy headlines",
-    heading: `"Archivo Black", "Archivo", ${SANS}`,
+    look: "Anton, towering capitals",
+    heading: `"Anton", "Archivo Black", ${SANS}`,
     body: `"Archivo", ${SANS}`,
     mono: MONO,
-    google: ["Archivo+Black", "Archivo:ital,wght@0,400;0,500;0,600;0,700;1,400", MONO_GOOGLE],
+    google: ["Anton", "Archivo:ital,wght@0,400;0,500;0,600;0,700;1,400", MONO_GOOGLE],
     headingWeight: 400,
-    tracking: -0.035,
+    tracking: -0.005,
+    scale: 1.2,
+    leading: 0.94,
+    caps: true,
   },
   mono: {
     id: "mono",
@@ -568,6 +705,173 @@ export const fontPairings: Record<FontPairingId, FontPairing> = {
     google: ["JetBrains+Mono:wght@400;500;600;700", "IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400"],
     headingWeight: 600,
     tracking: -0.04,
+  },
+  austere: {
+    id: "austere",
+    name: "Austere",
+    look: "Inter Tight Light, thin and quiet",
+    heading: `"Inter Tight", "Inter", ${SANS}`,
+    body: `"Inter", ${SANS}`,
+    mono: MONO,
+    google: ["Inter+Tight:wght@300..700", "Inter:ital,wght@0,400..700;1,400..700", MONO_GOOGLE],
+    headingWeight: 300,
+    tracking: -0.045,
+    scale: 1.12,
+    leading: 1,
+  },
+  polished: {
+    id: "polished",
+    name: "Polished",
+    look: "Plus Jakarta Sans, assured sans",
+    heading: `"Plus Jakarta Sans", ${SANS}`,
+    body: `"Plus Jakarta Sans", ${SANS}`,
+    mono: MONO,
+    google: ["Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800", MONO_GOOGLE],
+    headingWeight: 700,
+    tracking: -0.035,
+    leading: 1.06,
+    bodyScale: 0.97,
+  },
+  earthy: {
+    id: "earthy",
+    name: "Earthy",
+    look: "Young Serif, soft heavy serif",
+    heading: `"Young Serif", ${SERIF}`,
+    body: `"Figtree", ${SANS}`,
+    mono: MONO,
+    google: ["Young+Serif", "Figtree:ital,wght@0,400..700;1,400..700", MONO_GOOGLE],
+    headingWeight: 400,
+    tracking: -0.02,
+    leading: 1.06,
+  },
+  future: {
+    id: "future",
+    name: "Future",
+    look: "Unbounded, wide and round",
+    heading: `"Unbounded", ${SANS}`,
+    body: `"DM Sans", ${SANS}`,
+    mono: MONO,
+    google: ["Unbounded:wght@400..800", "DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700", MONO_GOOGLE],
+    headingWeight: 600,
+    tracking: -0.045,
+    scale: 0.8,
+    leading: 1.1,
+  },
+  inscription: {
+    id: "inscription",
+    name: "Inscription",
+    look: "Cinzel, Roman capitals",
+    heading: `"Cinzel", ${SERIF}`,
+    body: `"Spectral", ${SERIF}`,
+    mono: MONO,
+    google: ["Cinzel:wght@400..700", "Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500", MONO_GOOGLE],
+    headingWeight: 500,
+    tracking: 0.01,
+    scale: 0.84,
+    leading: 1.14,
+  },
+  drafting: {
+    id: "drafting",
+    name: "Drafting",
+    look: "Chakra Petch, squared lettering",
+    heading: `"Chakra Petch", ${SANS}`,
+    body: `"IBM Plex Sans", ${SANS}`,
+    mono: `"IBM Plex Mono", ${MONO}`,
+    google: ["Chakra+Petch:wght@400;500;600;700", "IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400", "IBM+Plex+Mono:wght@400;500;600"],
+    headingWeight: 600,
+    tracking: -0.02,
+  },
+  cosmic: {
+    id: "cosmic",
+    name: "Cosmic",
+    look: "Sora Light, weightless geometric sans",
+    heading: `"Sora", ${SANS}`,
+    body: `"Manrope", ${SANS}`,
+    mono: MONO,
+    google: ["Sora:wght@200..600", "Manrope:wght@400..700", MONO_GOOGLE],
+    headingWeight: 300,
+    tracking: -0.04,
+    leading: 1.08,
+  },
+  serene: {
+    id: "serene",
+    name: "Serene",
+    look: "Marcellus, calm flared serif",
+    heading: `"Marcellus", ${SERIF}`,
+    body: `"Jost", ${SANS}`,
+    mono: MONO,
+    google: ["Marcellus", "Jost:ital,wght@0,400;0,500;0,600;1,400", MONO_GOOGLE],
+    headingWeight: 400,
+    tracking: -0.01,
+    scale: 0.82,
+    leading: 1.14,
+  },
+  industrial: {
+    id: "industrial",
+    name: "Industrial",
+    look: "Barlow Condensed, sturdy capitals",
+    heading: `"Barlow Condensed", ${SANS}`,
+    body: `"Barlow", ${SANS}`,
+    mono: MONO,
+    google: ["Barlow+Condensed:wght@500;600;700;800", "Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400", MONO_GOOGLE],
+    headingWeight: 800,
+    tracking: -0.005,
+    scale: 1.2,
+    leading: 0.92,
+    caps: true,
+  },
+  airy: {
+    id: "airy",
+    name: "Airy",
+    look: "Outfit Light, clear and open",
+    heading: `"Outfit", ${SANS}`,
+    body: `"Figtree", ${SANS}`,
+    mono: MONO,
+    google: ["Outfit:wght@200..600", "Figtree:ital,wght@0,400..700;1,400..700", MONO_GOOGLE],
+    headingWeight: 350,
+    tracking: -0.03,
+    leading: 1.08,
+  },
+  opera: {
+    id: "opera",
+    name: "Opera",
+    look: "Bodoni Moda, glamorous contrast",
+    heading: `"Bodoni Moda", ${SERIF}`,
+    body: `"Source Sans 3", ${SANS}`,
+    mono: MONO,
+    google: ["Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800", "Source+Sans+3:ital,wght@0,400..700;1,400..700", MONO_GOOGLE],
+    headingWeight: 500,
+    tracking: -0.015,
+    leading: 1.06,
+    opticalSize: 18,
+  },
+  woodtype: {
+    id: "woodtype",
+    name: "Wood type",
+    look: "Alfa Slab One, chunky slab serif",
+    heading: `"Alfa Slab One", ${SERIF}`,
+    body: `"Zilla Slab", ${SERIF}`,
+    mono: MONO,
+    google: ["Alfa+Slab+One", "Zilla+Slab:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500", MONO_GOOGLE],
+    headingWeight: 400,
+    tracking: 0,
+    scale: 0.88,
+    leading: 1.08,
+    bodyScale: 1.08,
+  },
+  phosphor: {
+    id: "phosphor",
+    name: "Phosphor",
+    look: "VT323, screen characters",
+    heading: `"VT323", ${MONO}`,
+    body: `"JetBrains Mono", ${MONO}`,
+    mono: MONO,
+    google: ["VT323", "JetBrains+Mono:ital,wght@0,400..700;1,400..700"],
+    headingWeight: 400,
+    tracking: -0.01,
+    scale: 1.28,
+    leading: 0.9,
+    bodyScale: 0.9,
   },
 }
 
@@ -584,6 +888,14 @@ export function googleFontsUrl(pairing: FontPairing): string {
  */
 export function describeTheme(theme: Theme): string {
   return theme.description
+}
+
+const plainName = (text: string) => text.toLowerCase().replace(/[^a-z]/g, "")
+
+/** The theme meant by some text: its id (`midnight`) or the name readers know it by (`Night Sky`, `night-sky`). */
+export function findTheme(text: string): PaletteId | null {
+  const wanted = plainName(text)
+  return themeList.find((theme) => theme.id === wanted || plainName(theme.name) === wanted)?.id ?? null
 }
 
 /** The complete default choice a theme stands for. */
@@ -618,6 +930,35 @@ export function guessTheme(text: string, stats: { codeBlocks: number; tables: nu
   return themeChoice(matchTheme(text, stats) ?? "paper")
 }
 
+/** Whether a theme is drawn as a light or a dark page: a night theme is dark whatever the reader's setting. */
+export function schemeOf(id: PaletteId, appearance: Appearance): Appearance {
+  return themes[id].night ? "dark" : appearance
+}
+
+/** What charts are drawn on under a theme. */
+export function plotGround(id: PaletteId, appearance: Appearance): string {
+  const { form, [appearance]: tokens } = themes[id]
+  return form.plot === "card" ? tokens.surface : tokens.bg
+}
+
+/** A theme's form as the data attributes `looks.css` goes by. */
+export function formAttributes(id: PaletteId): Record<`data-${string}`, string | undefined> {
+  const { form } = themes[id]
+  return {
+    "data-ground": form.ground,
+    "data-align": form.align,
+    "data-column": form.column,
+    "data-headings": form.headings,
+    "data-cards": form.cards,
+    "data-quote": form.quote,
+    "data-table": form.table,
+    "data-marker": form.marker,
+    "data-pace": form.pace,
+    "data-plot": form.plot,
+    "data-initial": form.initial ? "" : undefined,
+  }
+}
+
 /**
  * CSS custom properties for a theme. They use shadcn's token names, so every
  * shadcn component inside the scope picks the theme up without changes.
@@ -625,6 +966,7 @@ export function guessTheme(text: string, stats: { codeBlocks: number; tables: nu
 export function themeVars(choice: ThemeChoice, appearance: Appearance): CSSProperties {
   const tokens = themes[choice.palette][appearance]
   const fonts = fontPairings[choice.fonts]
+  const scheme = schemeOf(choice.palette, appearance)
   const radius = 0.25 + (1 - choice.formality) * 0.75
   const soft = `color-mix(in oklab, ${tokens.accent} 12%, ${tokens.bg})`
   const vars: Record<string, string> = {
@@ -632,7 +974,7 @@ export function themeVars(choice: ThemeChoice, appearance: Appearance): CSSPrope
     "--foreground": tokens.fg,
     "--card": tokens.surface,
     "--card-foreground": tokens.fg,
-    "--popover": appearance === "dark" ? tokens.surface : tokens.bg,
+    "--popover": scheme === "dark" ? tokens.surface : tokens.bg,
     "--popover-foreground": tokens.fg,
     "--primary": tokens.accent,
     "--primary-foreground": tokens.accentFg,
@@ -653,6 +995,8 @@ export function themeVars(choice: ThemeChoice, appearance: Appearance): CSSPrope
     "--smd-accent": tokens.accent,
     "--smd-accent-fg": tokens.accentFg,
     ...(tokens.highlight ? { "--smd-highlight": tokens.highlight.bg, "--smd-highlight-fg": tokens.highlight.fg } : {}),
+    "--smd-cover": tokens.cover?.bg ?? tokens.accent,
+    "--smd-cover-fg": tokens.cover?.fg ?? tokens.accentFg,
     // The other mode's accent is the one made to be read on this mode's text colour — which is what an `ink` cover is set on.
     "--smd-hero-accent": themes[choice.palette][appearance === "dark" ? "light" : "dark"].accent,
     "--smd-font-heading": fonts.heading,
@@ -660,7 +1004,14 @@ export function themeVars(choice: ThemeChoice, appearance: Appearance): CSSPrope
     "--smd-font-mono": fonts.mono,
     "--smd-heading-weight": String(fonts.headingWeight),
     "--smd-tracking": `${fonts.tracking}em`,
-    colorScheme: appearance,
+    "--smd-scale": String(fonts.scale ?? 1),
+    "--smd-leading": String(fonts.leading ?? 1.02),
+    "--smd-caps": fonts.caps ? "uppercase" : "none",
+    "--smd-body-scale": String(fonts.bodyScale ?? 1),
+    // A quotation is set lighter than a heading, never heavier.
+    "--smd-quote-weight": String(Math.min(500, fonts.headingWeight)),
+    ...(fonts.opticalSize ? { "--smd-variation": `"opsz" ${fonts.opticalSize}` } : {}),
+    colorScheme: scheme,
   }
   return vars as CSSProperties
 }

@@ -47,4 +47,5 @@
 }
 
 @import "./stunning.css";
+@import "./theme/looks.css";
 @import "generative-charts/styles.css";

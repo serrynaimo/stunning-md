@@ -39,7 +39,7 @@ describe("judgeDocument", () => {
     expect(question.type).toBe("choice")
     expect(question.type === "choice" && question.instructions).toContain("same feeling")
     expect(Object.keys(question.criteria)).toHaveLength(21)
-    expect((question.criteria as Record<string, string>).ocean).toBe("cool blue and amber; confident, polished, successful")
+    expect((question.criteria as Record<string, string>).ocean).toBe("Boardroom: cool blue and amber; confident, polished, prosperous")
   })
 
   it("turns a chart back into a table when its numbers are only there to be looked up", async () => {

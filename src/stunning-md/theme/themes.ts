@@ -104,7 +104,7 @@ export type Theme = {
   feel: string
   /**
    * How it looks and feels: its colours, its type, then its mood in a few words —
-   * and all the classifier reads when choosing one. Name no subjects: a theme is
+   * and, after its name, all the classifier reads when choosing one. Name no subjects: a theme is
    * picked for its atmosphere, so mulled wine can be `rose` and a smoked brisket
    * `espresso`. Words that describe plain writing ("precise", "formal") draw in
    * every matter-of-fact page; prefer ones that describe a place or a feeling.
@@ -194,7 +194,7 @@ export const themes: Record<PaletteId, Theme> = {
     name: "Boardroom",
     mood: "crisp",
     feel: "confident, polished",
-    description: "cool blue and amber; confident, polished, successful",
+    description: "cool blue and amber; confident, polished, prosperous",
     look: "cool white, deep blue sweep, amber",
     fonts: "polished",
     formality: 0.45,
@@ -245,7 +245,7 @@ export const themes: Record<PaletteId, Theme> = {
     name: "Ultraviolet",
     mood: "bold",
     feel: "upbeat, futuristic",
-    description: "vivid purple and lime; bold, upbeat, futuristic",
+    description: "glowing purple and lime; electric, upbeat, futuristic, daring",
     look: "lavender page, glowing purple panel, lime",
     fonts: "future",
     formality: 0,
@@ -262,7 +262,7 @@ export const themes: Record<PaletteId, Theme> = {
     name: "Control Room",
     mood: "crisp",
     feel: "cerebral, exact",
-    description: "cool grey, dark slate, teal; crisp, cerebral, machine-like",
+    description: "cool grey dot matrix, dark slate, teal; cerebral, clinical, machine-like",
     look: "cool grey dot matrix, dark slate cover, teal, amber",
     fonts: "technical",
     formality: 1,
@@ -279,7 +279,7 @@ export const themes: Record<PaletteId, Theme> = {
     name: "Ceremony",
     mood: "grand",
     feel: "stately, prestigious",
-    description: "ivory, navy and gold, classic serif; stately, ceremonial, prestigious",
+    description: "ivory, navy and gold, classic serif; stately, ceremonial, dignified",
     look: "ivory, navy cover in a gold frame",
     fonts: "inscription",
     formality: 1,
@@ -330,7 +330,7 @@ export const themes: Record<PaletteId, Theme> = {
     name: "Night Sky",
     mood: "after-dark",
     feel: "mysterious, cosmic",
-    description: "deep indigo, neon cyan and magenta; mysterious, nocturnal, cosmic",
+    description: "starlit indigo, neon cyan and magenta; mysterious, nocturnal, spellbinding, otherworldly",
     look: "starlit indigo, electric cyan, magenta",
     fonts: "cosmic",
     formality: 0.15,
@@ -450,7 +450,7 @@ export const themes: Record<PaletteId, Theme> = {
     name: "Velvet",
     mood: "grand",
     feel: "theatrical, opulent",
-    description: "mauve, deep plum and gold; theatrical, opulent, sensual",
+    description: "plum velvet, mauve and gold light; theatrical, decadent, sensual, mystical",
     look: "mauve page, plum velvet curtain, gold",
     fonts: "opera",
     formality: 0.7,
@@ -467,7 +467,7 @@ export const themes: Record<PaletteId, Theme> = {
     name: "Billboard",
     mood: "bold",
     feel: "loud, defiant",
-    description: "huge headlines, electric blue, neon yellow; loud, athletic, defiant",
+    description: "huge headlines, electric blue, neon yellow; loud, athletic, thrilling, defiant",
     look: "stark black and white, electric blue billboard, neon yellow",
     fonts: "poster",
     formality: 1,
@@ -501,7 +501,7 @@ export const themes: Record<PaletteId, Theme> = {
     name: "Hacker",
     mood: "after-dark",
     feel: "raw, retro",
-    description: "black screen, phosphor green, monospace; raw, terse, retro hacker",
+    description: "black screen, phosphor green, monospace; raw, geeky, retro hacker",
     look: "black screen, phosphor green, amber",
     fonts: "phosphor",
     formality: 1,
@@ -882,12 +882,13 @@ export function googleFontsUrl(pairing: FontPairing): string {
 }
 
 /**
- * What the classifier reads when choosing a theme: its look and feel, and
- * nothing else. Kept terse on purpose — classifier latency grows with every
- * character here, across every theme.
+ * What the classifier reads when choosing a theme: its name, look and feel, and
+ * nothing else. The name is there because a classifier may show its model the
+ * options without their ids. Kept terse on purpose — classifier latency grows
+ * with every character here, across every theme.
  */
 export function describeTheme(theme: Theme): string {
-  return theme.description
+  return `${theme.name}: ${theme.description}`
 }
 
 const plainName = (text: string) => text.toLowerCase().replace(/[^a-z]/g, "")

@@ -1,6 +1,6 @@
 {
   "name": "stunning-md",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Turn any markdown document — a file, or a model's answer as it streams — into a designed, responsive web page.",
   "keywords": [
     "markdown",
@@ -58,7 +58,6 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "build:static": "STATIC_EXPORT=1 next build",
-    "deploy": "node scripts/deploy-static.mjs",
     "build:lib": "tsup && tailwindcss -i src/stunning-md/package.css -o dist/styles.css --minify",
     "prepublishOnly": "npm run typecheck && npm test && npm run build:lib"
   },

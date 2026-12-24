@@ -4,11 +4,9 @@ import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon, CopyIcon, FileTextIcon, Fo
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { CHAT_INSTRUCTIONS, chatCompletionsUrl, createChat, createClassifier, parseMarkdown, sortReply, StunningMarkdown } from "@/stunning-md"
-import { createRunChat, forgetRun, settled, storedRun, withMedia, type StoredRun } from "./hermes"
+import { chatCompletionsUrl, createChat, createClassifier, parseMarkdown, StunningMarkdown } from "@/stunning-md"
 import { OwnChatForm, useOwnChat } from "./own-chat"
 import { OwnClassifierForm, useOwnClassifier } from "./own-classifier"
-import { SavePage, useCanSave } from "./save-page"
 
 const SAMPLES = [
   { id: "annual-report", title: "Annual report", note: "Figures, time series, shares, a timeline" },
@@ -78,25 +76,8 @@ function useTyped(text: string, enabled: boolean): { text: string; streaming: bo
 
 /** This site's own classifier, reached through a server route that holds the key. */
 const siteClassifier = createClassifier({ endpoint: `${BASE}/api/classify` })
-/**
- * `NEXT_PUBLIC_CHAT_RUNS=1`: the host runs Hermes Agent, and a request is a run that
- * carries on while the page is away (see hermes.ts) rather than one long reply.
- */
-const RUNS = process.env.NEXT_PUBLIC_CHAT_RUNS === "1"
 /** This site's own chat model, reached the same way. */
-const siteChat = RUNS ? createRunChat() : createChat({ endpoint: `${BASE}/api/chat` })
-/**
- * `NEXT_PUBLIC_CHAT_INSTRUCTIONS`: what this site's agent is told beyond the library's own
- * instructions, such as how it comes by pictures. Without it the library's are used as they are.
- */
-const SITE_INSTRUCTIONS = process.env.NEXT_PUBLIC_CHAT_INSTRUCTIONS?.trim()
-/** The run the last page did not live to see the end of — read once, when the page is in the browser. */
-let leftBehind: StoredRun | null | undefined
-const runLeftBehind = () => (leftBehind === undefined ? (leftBehind = RUNS ? storedRun() : null) : leftBehind)
-const none = () => null
-async function* once(text: string) {
-  yield text
-}
+const siteChat = createChat({ endpoint: `${BASE}/api/chat` })
 /** `?open` in the address: read once the page is in the browser, since the prerendered page cannot know it. */
 const askedForLanding = () => new URLSearchParams(window.location.search).has("open")
 const unchanging = () => () => {}
@@ -276,30 +257,6 @@ export default function Home() {
   // unless the address asks for this page, or there is no chat model to write on it.
   const landing = useSyncExternalStore(unchanging, askedForLanding, () => false)
   const blankStart = START_BLANK && siteChatState === "configured" && !landing
-  // A request the last page did not live to see answered — the phone slept, the page was
-  // thrown away — is waited for here, and its answer opens as the document.
-  const stored = useSyncExternalStore(unchanging, runLeftBehind, none)
-  // Its answer once it has one; and whether it is out of the picture — put aside by the reader, or ended with nothing to show.
-  const [recovered, setRecovered] = useState<string | null>(null)
-  const [dropped, setDropped] = useState(false)
-  const left = stored && !dropped ? stored : null
-  useEffect(() => {
-    if (!left || recovered !== null) return
-    const waiting = new AbortController()
-    settled(left.id, waiting.signal)
-      .then(async (run) => {
-        // Only the answer goes on the page; the model's remarks about it belonged to the conversation.
-        const reply = run.status === "completed" ? withMedia(run.output ?? "") : ""
-        const content = reply ? (await sortReply({ stream: once(reply), request: left.request, classify: classifier, signal: waiting.signal, onEvent: () => {} })).content : ""
-        if (waiting.signal.aborted) return
-        forgetRun(left.id)
-        if (content.trim()) setRecovered(content)
-        else setDropped(true)
-      })
-      .catch(() => {})
-    return () => waiting.abort()
-  }, [left, recovered, classifier])
-  const restored = useMemo<Loaded | null>(() => (left ? { name: left.request.slice(0, 60) || "New page", markdown: recovered ?? "", assets: new Map() } : null), [left, recovered])
   // Starting over is a new page in every sense: nothing of the last conversation comes along.
   const [page, setPage] = useState(0)
   // What the address passed belongs to the first page: closing that one starts over without it.
@@ -321,12 +278,10 @@ export default function Home() {
   const remark = unopened && fromAddress.request ? `${unopened} The question that came with it wasn't asked.` : unopened
   const request = page === 0 && !unopened ? fromAddress.request : null
   const opened = doc ?? passedDoc ?? linkedDoc ?? (linking ? OPENING : null)
-  const shown = opened ?? restored ?? (blankStart || ((request || unopened) && chat) ? BLANK : null)
+  const shown = opened ?? (blankStart || ((request || unopened) && chat) ? BLANK : null)
   const typed = useTyped(shown?.markdown ?? "", !!shown?.typed)
-  const awaited = !opened && !!restored && recovered === null
   const fileInput = useRef<HTMLInputElement>(null)
   const folderInput = useRef<HTMLInputElement>(null)
-  const canSave = useCanSave()
 
   const loadSample = useCallback(async (id: string) => {
     const response = await fetch(`${BASE}/samples/${id}.md`)
@@ -410,10 +365,6 @@ export default function Home() {
   const close = () => {
     doc?.assets.forEach((url) => URL.revokeObjectURL(url))
     setDoc(null)
-    if (left) {
-      forgetRun(left.id)
-      setDropped(true)
-    }
     setPage((count) => count + 1)
     window.scrollTo({ top: 0 })
   }
@@ -442,20 +393,17 @@ export default function Home() {
         <StunningMarkdown
           key={page}
           markdown={typed.text}
-          streaming={typed.streaming || awaited || linking}
+          streaming={typed.streaming || linking}
           classifier={classifier}
           chat={chat}
-          chatInstructions={SITE_INSTRUCTIONS ? `${CHAT_INSTRUCTIONS} ${SITE_INSTRUCTIONS}` : undefined}
-          // Asked once the file `?u=` points at is read, and once a run the last page left behind
-          // has ended: there is room for one run at a time.
-          chatRequest={linking || (left && recovered === null) || !request ? undefined : request}
+          // A request about the file `?u=` points at waits for the file.
+          chatRequest={linking ? undefined : (request ?? undefined)}
           chatRemark={remark ?? undefined}
           chatAccessory={
             <button type="button" onClick={close} aria-label={label} title={label}>
               {blankStart ? <SquarePenIcon aria-hidden /> : <FileTextIcon aria-hidden />}
             </button>
           }
-          barAccessory={canSave ? (content) => <SavePage page={content} /> : undefined}
           resolveUrl={resolveUrl}
           themeColor
           editable

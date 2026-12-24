@@ -118,7 +118,7 @@ When `streaming` goes back to `false`, the rest of the text is laid out and the 
 
 To do the same outside the component, `settledMarkdown(text)` returns the part of a growing text that is ready, and the heading being written. If your model wraps its answer in remarks ("Sure, here is…"), `sortReply` separates those from the content as it streams — that is what the chat below is built on.
 
-It helps to tell the model what it is writing for. `CHAT_INSTRUCTIONS` is a short system prompt that does: whatever informs is content for a page, so give it a title and sections; prefer tables to prose for figures and `###` blurbs — which become cards — to runs of bullets; write data as a plain markdown table rather than describing or drawing a chart, since the page draws charts itself; add pictures only from image URLs it has looked up; and keep remarks to the reader apart from the content.
+It helps to tell the model what it is writing for. `CHAT_INSTRUCTIONS` is a short system prompt that does: whatever informs is content for a page, so give it a title and sections; write long-form where the subject allows it, and answer a simple question in a paragraph or two; prefer tables to prose for figures and `###` blurbs — which become cards — to runs of bullets; write data as a plain markdown table rather than describing or drawing a chart, since the page draws charts itself; add pictures only from image URLs it has looked up; and keep remarks to the reader apart from the content.
 
 ### Adding chat (optional)
 

@@ -691,8 +691,9 @@
   line-height: 1.35;
   color: var(--foreground);
 }
+/* In the text's own face: many a headline face cannot be read in a list this small. */
 .smd-toc-list li[data-depth="0"] a {
-  font-family: var(--smd-font-heading);
+  font-family: var(--smd-font-body);
   font-weight: 600;
 }
 .smd-toc-list li[data-depth="1"] a {

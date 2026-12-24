@@ -3,17 +3,24 @@ import type { Classify } from "./classifier"
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string }
 
 /**
+ * Sent in a reply's stream by an agent that works before it answers: the text since
+ * the last one — or since the start — was a remark on the work ("Let me look that
+ * up"), and the answer is still to come. The one symbol whichever entry point it is from.
+ */
+export const ASIDE: unique symbol = Symbol.for("stunning-md.aside")
+
+/**
  * Anything that answers a conversation with a stream of text: usually
  * `createChat` pointed at an OpenAI-compatible endpoint or at your own proxy.
  */
-export type Chat = (messages: ChatMessage[], signal?: AbortSignal) => AsyncIterable<string>
+export type Chat = (messages: ChatMessage[], signal?: AbortSignal) => AsyncIterable<string | typeof ASIDE>
 
 /**
  * A chat function for an OpenAI-compatible `chat/completions` endpoint, read as
  * a stream. Point it at a route on your own server when the provider needs a key
  * (see `createChatHandler` in `stunning-md/server`); a key in browser code is public.
  */
-export function createChat(options: { endpoint: string; model?: string; headers?: Record<string, string> }): Chat {
+export function createChat(options: { endpoint: string; model?: string; headers?: Record<string, string> }): (...args: Parameters<Chat>) => AsyncIterable<string> {
   return async function* (messages, signal) {
     const response = await fetch(options.endpoint, {
       method: "POST",
@@ -381,14 +388,15 @@ const headingText = (block: ReplyBlock) => block.text.replace(/^#{1,6}\s+/, "").
  * start or the end of a reply and usually announce themselves ("Sure, here
  * is…", "Let me know…"). The classifier is asked about the unclear ones.
  * Without a classifier, the first paragraph of the reply is taken as
- * commentary, and so is the last.
+ * commentary, and so is the last. Where the stream itself says that a text was a
+ * remark (`ASIDE`), its paragraph is commentary and nothing is asked about it.
  *
  * Content is released a section at a time, once the section is complete, so a
  * section's layout is decided once and does not shift as it grows. Text that
  * comes before any heading is released paragraph by paragraph.
  */
 export async function sortReply(options: {
-  stream: AsyncIterable<string>
+  stream: AsyncIterable<string | typeof ASIDE>
   /** What the user asked — needed to judge whether the reply answers it. */
   request?: string
   /**
@@ -415,6 +423,9 @@ export async function sortReply(options: {
   // Whether a paragraph is the last thing in the reply is only known once the
   // next block arrives — or does not.
   let settlePosition: ((position: Position) => void) | null = null
+
+  // Whether a heading has come since the last `ASIDE`: a remark has none, so what has one was meant for the page.
+  let headed = false
 
   // Set when the reply opens without an answer: nothing is for the page unless real content follows.
   let unanswered = false
@@ -504,21 +515,29 @@ export async function sortReply(options: {
     }
   }
 
-  const accept = (blocks: ReplyBlock[]) => {
+  const accept = (blocks: ReplyBlock[], aside = false) => {
     for (const block of blocks) {
       // Something followed the previous paragraph, so it was not the closing one.
       settlePosition?.("inside")
       settlePosition = null
+      if (aside && block.kind === "paragraph") {
+        chain = chain.then(() => onEvent({ type: "commentary", text: block.text }))
+        continue
+      }
       const first = index++ === 0
       const verdict = isCommentary(block, first)
       // The opening paragraph also says whether there is an answer coming at all.
       const answered = first && block.kind === "paragraph" ? answers(block.text) : null
-      if (block.kind === "heading") lastHeading = headingText(block)
+      if (block.kind === "heading") {
+        lastHeading = headingText(block)
+        headed = true
+      }
       if (block.kind !== "paragraph") structured = true
       chain = chain.then(async () => {
-        if (answered && !(await answered)) {
-          unanswered = true
-          onEvent({ type: "answer", answered: false })
+        // Asked again after an `ASIDE`, so an answer can follow an opening that was none.
+        if (answered && (await answered) === unanswered) {
+          unanswered = !unanswered
+          onEvent({ type: "answer", answered: !unanswered })
         }
         // Nothing more needs judging about a paragraph of a non-answer.
         handle(block, unanswered && block.kind === "paragraph" ? true : await verdict)
@@ -529,6 +548,14 @@ export async function sortReply(options: {
   let writing: string | null | undefined
   for await (const delta of stream) {
     if (signal?.aborted) break
+    if (delta === ASIDE) {
+      const rest = splitter.end()
+      accept(rest, !headed && rest.every((block) => block.kind !== "heading"))
+      headed = false
+      // The answer has yet to open: its first paragraph is still to come.
+      if (!structured) index = 0
+      continue
+    }
     raw += delta
     accept(splitter.push(delta))
     // Tell the page which section is being written, so it can show that work is under way.

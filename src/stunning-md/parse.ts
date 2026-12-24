@@ -8,6 +8,7 @@ import remarkMath from "remark-math"
 import remarkParse from "remark-parse"
 import { unified, type Processor } from "unified"
 import { parse as parseYaml } from "yaml"
+import { isPictureAddress, toText } from "./analyze/text"
 
 export type Frontmatter = Record<string, unknown>
 
@@ -233,7 +234,45 @@ function cleanPhrasing(children: PhrasingContent[], defs: Definitions): Phrasing
   })
 }
 
-function cleanBlocks(nodes: RootContent[], defs: Definitions): RootContent[] {
+/** The picture a link stands for, if it leads to an image file. It stays a link too, for when the file cannot be shown. */
+function pictureOf(node: PhrasingContent): PhrasingContent | null {
+  if (node.type !== "link" || !isPictureAddress(node.url) || node.children.some((child) => child.type === "image")) return null
+  const text = toText(node.children).trim()
+  // The bare address says nothing about the picture.
+  const alt = /^(?:<?https?:\/\/|www\.)/i.test(text) ? "" : text
+  return { ...node, children: [{ type: "image", url: node.url, alt, title: node.title ?? null }] }
+}
+
+/**
+ * A link to an image file that has a line to itself is shown as the picture.
+ * Beside other words it is part of the sentence, and stays a link.
+ */
+function withPictures(paragraph: Paragraph): Paragraph[] {
+  if (!paragraph.children.some(pictureOf)) return [paragraph]
+  const lines: PhrasingContent[][] = [[]]
+  for (const child of paragraph.children) {
+    if (child.type === "text") {
+      child.value.split("\n").forEach((value, i) => {
+        if (i) lines.push([{ type: "text", value: "\n" }])
+        if (value) lines.at(-1)!.push({ type: "text", value })
+      })
+    } else if (child.type === "break") lines.push([child])
+    else lines.at(-1)!.push(child)
+  }
+  const blank = (node: PhrasingContent) => node.type === "break" || (node.type === "text" && !node.value.trim())
+  const out: { pictures: boolean; children: PhrasingContent[] }[] = []
+  for (const line of lines) {
+    const words = line.filter((node) => !blank(node))
+    const shown = words.map(pictureOf)
+    const pictures = words.length > 0 && shown.every((node) => node !== null)
+    const last = out.at(-1)
+    if (last && last.pictures === pictures) last.children.push(...(pictures ? (shown as PhrasingContent[]) : line))
+    else if (words.length) out.push({ pictures, children: pictures ? (shown as PhrasingContent[]) : line.filter((node, i) => i > 0 || !blank(node)) })
+  }
+  return out.map(({ children }) => ({ ...paragraph, children }))
+}
+
+function cleanBlocks(nodes: RootContent[], defs: Definitions, listed = false): RootContent[] {
   return nodes.flatMap((node): RootContent[] => {
     if (node.type === "html") {
       // An HTML heading (`<h1 align="center">`) keeps its role.
@@ -248,11 +287,13 @@ function cleanBlocks(nodes: RootContent[], defs: Definitions): RootContent[] {
     if (node.type === "yaml" || node.type === "definition") return []
     if (node.type === "paragraph" || node.type === "heading") {
       const children = cleanPhrasing(node.children, defs)
-      return children.length ? [{ ...node, children }] : []
+      if (!children.length) return []
+      // In a list, links to image files are a list of files.
+      return node.type === "paragraph" && !listed ? withPictures({ ...node, children }) : [{ ...node, children } as RootContent]
     }
     if (node.type === "tableCell") return [{ ...node, children: cleanPhrasing(node.children, defs) }]
     if ("children" in node) {
-      return [{ ...node, children: cleanBlocks(node.children as RootContent[], defs) } as RootContent]
+      return [{ ...node, children: cleanBlocks(node.children as RootContent[], defs, listed || node.type === "listItem") } as RootContent]
     }
     return [node]
   })

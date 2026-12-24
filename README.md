@@ -162,7 +162,7 @@ The conversation sits beside the page on a wide screen and in a sheet on a narro
 
 Each answer chooses its theme once, from its opening and the request, and keeps it; a new answer starts with a full window to itself, so it can be brought to the top before it is written. Until that choice is made the page keeps the chat's own plain, neutral look — the one its sidebar and input wear whatever the turns are wearing. While nothing has come back yet, the new turn shows the request itself beside a spinner; it fades as the answer starts, and the spinner stays until the turn is done. On a page with nothing on it yet, the request is shown this way at once, whatever kind of message it turns out to be.
 
-Headings, lists, tables, code and images are always content. A plain paragraph is judged by where it sits and how it reads: remarks come at the start or the end of a reply and usually announce themselves. The classifier is asked about the unclear ones — on its own it is not a reliable judge of this, so it never overrules both position and wording. Without a classifier, the first paragraph of a reply is taken as commentary, and so is the last.
+Headings, lists, tables, code and images are always content. So is a link to an image file on a line of its own. A plain paragraph is judged by where it sits and how it reads: remarks come at the start or the end of a reply and usually announce themselves. The classifier is asked about the unclear ones — on its own it is not a reliable judge of this, so it never overrules both position and wording. Without a classifier, the first paragraph of a reply is taken as commentary, and so is the last.
 
 An agent that looks things up before it answers says so on the way ("Let me check the forecast"). If yours reports which text that was, your `chat` function can pass it on: `yield ASIDE` after such a remark, and it goes to the conversation without anything being asked, while the answer — and the theme chosen from its opening — starts with what comes next. A text with headings in it stays on the page all the same.
 
@@ -248,6 +248,8 @@ plan.sections.map((s) => [s.titleText, s.layout, s.reason])
 | Three or more titled sections | Sticky bar with reading progress and a contents list — pinned beside the page when it is at least 1400 px wide, in a slide-over menu otherwise |
 
 Every chart keeps its data one click away: a small button opens the underlying table in a popover, and tables can be copied as tab-separated text for pasting into a spreadsheet.
+
+A link to an image file on a line of its own is shown as the picture, whether it is written as the bare address or as `[what it shows](photo.jpg)`; if the file cannot be loaded, it is a link again. In a sentence, a list or a table it stays a link.
 
 The rest of markdown works as you would expect: GFM tables, task lists, strikethrough, autolinks and footnotes; fenced code with syntax highlighting and a copy button; `$inline$` and `$$block$$` maths; YAML frontmatter (`title`, `description`, `image`, `theme`, `author`, `date`, `category`). Raw HTML is never injected — images, links, line breaks and text are recovered from it and the rest is dropped.
 

@@ -3,6 +3,7 @@ import type { Table } from "mdast"
 import { describe, expect, it } from "vitest"
 import { collectImageUrls, planDocument } from "@/stunning-md/analyze/plan"
 import { buildTableModel, parseDate, parseNumber, planViz, withVizKind } from "@/stunning-md/analyze/tables"
+import { imagesOnly, toText } from "@/stunning-md/analyze/text"
 import { parseMarkdown } from "@/stunning-md/parse"
 import type { Block, ImageMeta } from "@/stunning-md/types"
 
@@ -225,6 +226,39 @@ describe("planDocument", () => {
     const doc = plan(sample("annual-report"))
     const kinds = doc.sections.flatMap((s) => dataBlocks(s.blocks)).map((b) => b.viz.kind)
     expect(kinds).toEqual(["stats", "line", "donut", "bar", "bar", "timeline"])
+  })
+
+  it("shows a link to an image file that has a line to itself as the picture", () => {
+    const shape = (markdown: string) =>
+      parseMarkdown(markdown).root.children.map((n) => {
+        const images = n.type === "paragraph" ? imagesOnly(n.children) : null
+        return images ? images.map((i) => [i.image.url, i.image.alt, i.href]) : toText(n)
+      })
+    const url = "https://example.com/wine_(1).jpg?w=640&crop=0,1"
+    // The bare address, the address in angle brackets, and a link with words, which describe the picture.
+    expect(shape(url)).toEqual([[[url, "", url]]])
+    expect(shape(`<${url}>`)).toEqual([[[url, "", url]]])
+    expect(shape("[A glass of mulled wine](wine.png)")).toEqual([[["wine.png", "A glass of mulled wine", "wine.png"]]])
+    // Between lines of text, and several in a row.
+    expect(shape("Serve it hot.\nhttps://example.com/a.jpg\nhttps://example.com/b.webp\nThen *enjoy* it.")).toEqual([
+      "Serve it hot.",
+      [["https://example.com/a.jpg", "", "https://example.com/a.jpg"], ["https://example.com/b.webp", "", "https://example.com/b.webp"]],
+      expect.stringMatching(/^Then\s+enjoy\s+it\.$/),
+    ])
+    const block = plan("# T\n\nText.\n\n## Wine\n\nhttps://example.com/a.jpg").sections.flatMap((s) => s.blocks).find((b) => b.kind === "media")
+    expect(block).toBeDefined()
+  })
+
+  it("leaves a link to an image file inside a sentence, a list or a table a link, and one to a page about a picture too", () => {
+    for (const markdown of [
+      "See [the photo](a.jpg) for more.",
+      "- [Logo](logo.png)\n- [Icon](icon.svg)",
+      "| File |\n| --- |\n| [Logo](logo.png) |",
+      "https://en.wikipedia.org/wiki/File:Wine.jpg",
+      "https://github.com/a/b/blob/main/wine.png",
+      "https://example.com/recipe",
+    ])
+      expect(collectImageUrls(parseMarkdown(markdown).root), markdown).toEqual([])
   })
 
   it("recovers images and headings from raw HTML without injecting it", () => {

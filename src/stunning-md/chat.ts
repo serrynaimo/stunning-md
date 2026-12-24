@@ -1,3 +1,4 @@
+import { isPictureAddress } from "./analyze/text"
 import type { Classify } from "./classifier"
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string }
@@ -123,6 +124,15 @@ const HEADING = /^(#{1,6})\s+\S/
 const FENCE = /^\s{0,3}(```+|~~~+)/
 const NOT_PROSE = /^(\s{0,3}([-*+]|\d+[.)])\s|\s{0,3}>|\s{0,3}\||\s{0,3}(-{3,}|\*{3,}|_{3,})\s*$|\s{0,3}<|\s{2,}\S|!\[[^\]]*\]\([^)]*\)\s*$|\[!\[)/
 
+/** A line that is one address or one link and nothing else. */
+const LONE_LINK = /^\s{0,3}(?:<([^\s<>]+)>|\[[^\]]*\]\(<?([^\s<>]+?)>?(?:\s+"[^"]*")?\)|(https?:\/\/[^\s<>]+))\s*$/
+
+/** A link to an image file on a line of its own: some models show a picture that way, and the page shows it as one. */
+function isPictureLine(line: string): boolean {
+  const link = LONE_LINK.exec(line)
+  return !!link && isPictureAddress(link[1] ?? link[2] ?? link[3])
+}
+
 function describe(text: string): ReplyBlock {
   const first = text.split("\n")[0]
   const heading = HEADING.exec(first)
@@ -130,7 +140,7 @@ function describe(text: string): ReplyBlock {
   const table = /^\s{0,3}\|?\s*:?-{3,}/.test(text.split("\n")[1] ?? "")
   // A line set wholly in bold is a title in all but name.
   const boldLine = /^\*\*[^*\n]+\*\*:?$/.test(text)
-  if (FENCE.test(first) || first.startsWith("$$") || NOT_PROSE.test(first) || table || boldLine) return { text, kind: "other" }
+  if (FENCE.test(first) || first.startsWith("$$") || NOT_PROSE.test(first) || table || boldLine || isPictureLine(text)) return { text, kind: "other" }
   return { text, kind: "paragraph" }
 }
 
@@ -176,8 +186,8 @@ export class BlockSplitter {
       return
     }
     if (!line.trim()) return this.flush(out)
-    // A heading is a block of its own, with or without blank lines around it.
-    if (HEADING.test(line)) {
+    // A heading is a block of its own, with or without blank lines around it, and so is a picture's address.
+    if (HEADING.test(line) || isPictureLine(line)) {
       this.flush(out)
       this.lines.push(line)
       return this.flush(out)

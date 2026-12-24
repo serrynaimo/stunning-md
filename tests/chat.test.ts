@@ -57,6 +57,21 @@ describe("BlockSplitter", () => {
     expect(blocks[12].text).toBe("```text\nbloom 30s\n\npour to 250g\n```")
   })
 
+  it("takes a link to an image file on its own line for content, not for prose", () => {
+    const blocks = (text: string) => {
+      const splitter = new BlockSplitter()
+      return [...splitter.push(text), ...splitter.end()].map((b) => [b.kind, b.text])
+    }
+    expect(blocks("Serve it hot.\nhttps://example.com/a.jpg?crop=1.00xw:0.667xh;0,0.272xh&resize=640:*\nSome text.")).toEqual([
+      ["paragraph", "Serve it hot."],
+      ["other", "https://example.com/a.jpg?crop=1.00xw:0.667xh;0,0.272xh&resize=640:*"],
+      ["paragraph", "Some text."],
+    ])
+    expect(blocks("[Mulled wine](https://example.com/b_(1).PNG)")[0][0]).toBe("other")
+    for (const text of ["https://example.com/recipe", "[A recipe](https://example.com/recipe)", "See https://example.com/a.jpg for one."]) expect(blocks(text)).toEqual([["paragraph", text]])
+    expect(blocks("```text\nhttps://example.com/a.jpg\n```")).toHaveLength(1)
+  })
+
   it("treats a heading as its own block even without blank lines", () => {
     const splitter = new BlockSplitter()
     const blocks = [...splitter.push("Intro line\n## Heading\nBody text\n"), ...splitter.end()]

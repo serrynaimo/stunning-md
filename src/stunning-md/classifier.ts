@@ -89,9 +89,8 @@ export function documentDigest(plan: DocumentPlan, prose: string): string {
     .join("\n")
 }
 
-/** Asked with the themes' looks: without it, a plainly written page is matched by its tone instead of by what it is about. */
-const THEME_INSTRUCTIONS =
-  "Picture what this page is about: the place, people or things in it, and the feeling they give off. Ignore how plainly it is written. Which look has that same feeling?"
+/** Asked with the themes' looks. Kept to one plain question: longer ones drew the votes towards the most matter-of-fact look. */
+const THEME_INSTRUCTIONS = "Which look gives off the same feeling as this page?"
 
 /**
  * The least probability a theme is accepted at. Moods overlap more than subjects do,

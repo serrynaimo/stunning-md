@@ -85,12 +85,12 @@ it("every theme names a typeface pairing, belongs to a mood, and tells the class
   for (const theme of themeList) {
     expect(fontPairings[theme.fonts], theme.id).toBeDefined()
     expect(themeMoods.map((mood) => mood.id), theme.id).toContain(theme.mood)
-    expect(describeTheme(theme)).toBe(theme.description)
+    expect(describeTheme(theme)).toBe(`${theme.name}: ${theme.description}`)
     // Colours and type, then the mood in a few words.
-    expect(describeTheme(theme), theme.id).toMatch(/^[^;]+; [^;,]+, [^;,]+, [^;]+$/)
+    expect(theme.description, theme.id).toMatch(/^[^;]+; [^;,]+, [^;,]+, [^;]+$/)
   }
   // Latency grows with the total length of what the classifier reads.
-  expect(themeList.reduce((sum, theme) => sum + describeTheme(theme).length, 0)).toBeLessThan(1350)
+  expect(themeList.reduce((sum, theme) => sum + describeTheme(theme).length, 0)).toBeLessThan(1650)
   for (const mood of themeMoods) expect(themeList.filter((theme) => theme.mood === mood.id).length, mood.id).toBeGreaterThanOrEqual(2)
 })
 

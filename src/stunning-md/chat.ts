@@ -1,19 +1,27 @@
+import { isPictureAddress } from "./analyze/text"
 import type { Classify } from "./classifier"
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string }
 
 /**
+ * Sent in a reply's stream by an agent that works before it answers: the text since
+ * the last one — or since the start — was a remark on the work ("Let me look that
+ * up"), and the answer is still to come. The one symbol whichever entry point it is from.
+ */
+export const ASIDE: unique symbol = Symbol.for("stunning-md.aside")
+
+/**
  * Anything that answers a conversation with a stream of text: usually
  * `createChat` pointed at an OpenAI-compatible endpoint or at your own proxy.
  */
-export type Chat = (messages: ChatMessage[], signal?: AbortSignal) => AsyncIterable<string>
+export type Chat = (messages: ChatMessage[], signal?: AbortSignal) => AsyncIterable<string | typeof ASIDE>
 
 /**
  * A chat function for an OpenAI-compatible `chat/completions` endpoint, read as
  * a stream. Point it at a route on your own server when the provider needs a key
  * (see `createChatHandler` in `stunning-md/server`); a key in browser code is public.
  */
-export function createChat(options: { endpoint: string; model?: string; headers?: Record<string, string> }): Chat {
+export function createChat(options: { endpoint: string; model?: string; headers?: Record<string, string> }): (...args: Parameters<Chat>) => AsyncIterable<string> {
   return async function* (messages, signal) {
     const response = await fetch(options.endpoint, {
       method: "POST",
@@ -116,6 +124,15 @@ const HEADING = /^(#{1,6})\s+\S/
 const FENCE = /^\s{0,3}(```+|~~~+)/
 const NOT_PROSE = /^(\s{0,3}([-*+]|\d+[.)])\s|\s{0,3}>|\s{0,3}\||\s{0,3}(-{3,}|\*{3,}|_{3,})\s*$|\s{0,3}<|\s{2,}\S|!\[[^\]]*\]\([^)]*\)\s*$|\[!\[)/
 
+/** A line that is one address or one link and nothing else. */
+const LONE_LINK = /^\s{0,3}(?:<([^\s<>]+)>|\[[^\]]*\]\(<?([^\s<>]+?)>?(?:\s+"[^"]*")?\)|(https?:\/\/[^\s<>]+))\s*$/
+
+/** A link to an image file on a line of its own: some models show a picture that way, and the page shows it as one. */
+function isPictureLine(line: string): boolean {
+  const link = LONE_LINK.exec(line)
+  return !!link && isPictureAddress(link[1] ?? link[2] ?? link[3])
+}
+
 function describe(text: string): ReplyBlock {
   const first = text.split("\n")[0]
   const heading = HEADING.exec(first)
@@ -123,7 +140,7 @@ function describe(text: string): ReplyBlock {
   const table = /^\s{0,3}\|?\s*:?-{3,}/.test(text.split("\n")[1] ?? "")
   // A line set wholly in bold is a title in all but name.
   const boldLine = /^\*\*[^*\n]+\*\*:?$/.test(text)
-  if (FENCE.test(first) || first.startsWith("$$") || NOT_PROSE.test(first) || table || boldLine) return { text, kind: "other" }
+  if (FENCE.test(first) || first.startsWith("$$") || NOT_PROSE.test(first) || table || boldLine || isPictureLine(text)) return { text, kind: "other" }
   return { text, kind: "paragraph" }
 }
 
@@ -169,8 +186,8 @@ export class BlockSplitter {
       return
     }
     if (!line.trim()) return this.flush(out)
-    // A heading is a block of its own, with or without blank lines around it.
-    if (HEADING.test(line)) {
+    // A heading is a block of its own, with or without blank lines around it, and so is a picture's address.
+    if (HEADING.test(line) || isPictureLine(line)) {
       this.flush(out)
       this.lines.push(line)
       return this.flush(out)
@@ -381,14 +398,15 @@ const headingText = (block: ReplyBlock) => block.text.replace(/^#{1,6}\s+/, "").
  * start or the end of a reply and usually announce themselves ("Sure, here
  * is…", "Let me know…"). The classifier is asked about the unclear ones.
  * Without a classifier, the first paragraph of the reply is taken as
- * commentary, and so is the last.
+ * commentary, and so is the last. Where the stream itself says that a text was a
+ * remark (`ASIDE`), its paragraph is commentary and nothing is asked about it.
  *
  * Content is released a section at a time, once the section is complete, so a
  * section's layout is decided once and does not shift as it grows. Text that
  * comes before any heading is released paragraph by paragraph.
  */
 export async function sortReply(options: {
-  stream: AsyncIterable<string>
+  stream: AsyncIterable<string | typeof ASIDE>
   /** What the user asked — needed to judge whether the reply answers it. */
   request?: string
   /**
@@ -415,6 +433,9 @@ export async function sortReply(options: {
   // Whether a paragraph is the last thing in the reply is only known once the
   // next block arrives — or does not.
   let settlePosition: ((position: Position) => void) | null = null
+
+  // Whether a heading has come since the last `ASIDE`: a remark has none, so what has one was meant for the page.
+  let headed = false
 
   // Set when the reply opens without an answer: nothing is for the page unless real content follows.
   let unanswered = false
@@ -504,21 +525,29 @@ export async function sortReply(options: {
     }
   }
 
-  const accept = (blocks: ReplyBlock[]) => {
+  const accept = (blocks: ReplyBlock[], aside = false) => {
     for (const block of blocks) {
       // Something followed the previous paragraph, so it was not the closing one.
       settlePosition?.("inside")
       settlePosition = null
+      if (aside && block.kind === "paragraph") {
+        chain = chain.then(() => onEvent({ type: "commentary", text: block.text }))
+        continue
+      }
       const first = index++ === 0
       const verdict = isCommentary(block, first)
       // The opening paragraph also says whether there is an answer coming at all.
       const answered = first && block.kind === "paragraph" ? answers(block.text) : null
-      if (block.kind === "heading") lastHeading = headingText(block)
+      if (block.kind === "heading") {
+        lastHeading = headingText(block)
+        headed = true
+      }
       if (block.kind !== "paragraph") structured = true
       chain = chain.then(async () => {
-        if (answered && !(await answered)) {
-          unanswered = true
-          onEvent({ type: "answer", answered: false })
+        // Asked again after an `ASIDE`, so an answer can follow an opening that was none.
+        if (answered && (await answered) === unanswered) {
+          unanswered = !unanswered
+          onEvent({ type: "answer", answered: !unanswered })
         }
         // Nothing more needs judging about a paragraph of a non-answer.
         handle(block, unanswered && block.kind === "paragraph" ? true : await verdict)
@@ -529,6 +558,14 @@ export async function sortReply(options: {
   let writing: string | null | undefined
   for await (const delta of stream) {
     if (signal?.aborted) break
+    if (delta === ASIDE) {
+      const rest = splitter.end()
+      accept(rest, !headed && rest.every((block) => block.kind !== "heading"))
+      headed = false
+      // The answer has yet to open: its first paragraph is still to come.
+      if (!structured) index = 0
+      continue
+    }
     raw += delta
     accept(splitter.push(delta))
     // Tell the page which section is being written, so it can show that work is under way.
@@ -545,11 +582,12 @@ export async function sortReply(options: {
 /** How the assistant is asked to write, so its answer can be laid out as a page. */
 export const CHAT_INSTRUCTIONS = [
   "You are writing for a page that turns markdown into a designed website, not for a chat window.",
-  "Answer in markdown. Anything that informs — facts, a comparison, a status report, a list of options — is content for the page: give it a `# Title` that states the answer, a short opening paragraph and `##` sections.",
+  "Answer in markdown. Anything that informs is content for the page: give it a `# Title` that states the answer, a short opening paragraph and `##` sections.",
+  "Write long-form where the subject allows it, as a good magazine article would: sections of several full paragraphs that explain the background, the reasons, the details and examples, not only the essentials. A question with a simple answer gets just that answer, in a paragraph or two.",
   "Prefer a table wherever there are figures or items to compare. `###` sub-headings of a sentence or two each become cards: use them for parallel points, not label-and-dash paragraphs or long bullet lists.",
-  "The page draws charts itself: a table of numbers becomes a bar, line or area chart, shares of a whole a donut, a row of key figures stat tiles, dated events a timeline. So for a chart, write the data as a plain table — one row per category or period, units in the header or the cells — and never draw one in text, link an image of one or write chart code.",
-  "Add relevant pictures if you can look up real image URLs; never guess one. A wide picture before the title becomes the banner.",
-  "Keep remarks to the user — acknowledgements, caveats, questions, offers of more help — in their own short paragraphs, apart from the content.",
+  "The page draws charts itself: a table of numbers becomes a bar, line or area chart, shares of a whole a donut, a row of key figures stat tiles, dated events a timeline. So for a chart, write the data as a plain table, and never draw one in text, link an image of one or write chart code.",
+  "Add relevant pictures if you can look up real image URLs, each written as `![what it shows](address)`; never guess one. A wide picture before the title becomes the banner.",
+  "Keep remarks to the user in their own short paragraphs, apart from the content.",
 ].join(" ")
 
 /**

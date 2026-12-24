@@ -8,7 +8,7 @@ import { proseOf, toText } from "../analyze/text"
 import { judgeDocument, type Classify } from "../classifier"
 import { parseMarkdown } from "../parse"
 import { chartThemeFor } from "../theme/chart"
-import { fontPairings, googleFontsUrl, matchTheme, themeChoice, themes, themeVars } from "../theme/themes"
+import { findTheme, fontPairings, formAttributes, googleFontsUrl, matchTheme, schemeOf, themeChoice, themes, themeVars } from "../theme/themes"
 import type { Appearance, DocumentPlan, Judgements, PaletteId, SectionLayout, ThemeChoice, VizKind } from "../types"
 import { StunningProvider, type StunningContext } from "./context"
 import { HeroView } from "./hero"
@@ -119,9 +119,6 @@ const NONE: string[] = []
 /** Longest a chat answer waits for the classifier's choice of theme before going ahead, in ms. */
 const THEME_PATIENCE = 5000
 
-/** The score at which the classifier's theme is accepted for an opening that gives no hint of its own. */
-const SEED_CONFIDENCE = 0.22
-
 /** How long the request shown in place of an answer takes to fade once the answer starts, in ms. */
 const ASKED_FADE = 450
 
@@ -224,7 +221,6 @@ export function TurnView({
     const structural = planDocument({ root: parsed.root, frontmatter: parsed.frontmatter, images, idPrefix: prefix })
     judgeDocument(structural, prose, classifier, {
       signal: abort.signal,
-      themeHint: keywordTheme ?? undefined,
       skipTheme: lockTheme || !autoTheme,
       onProgress: (progress) => {
         setJudged(progress.judgements)
@@ -236,7 +232,7 @@ export function TurnView({
       setPending([])
     })
     return () => abort.abort()
-  }, [images, classifier, parsed, prose, keywordTheme, prefix, hasText, lockTheme, autoTheme, awaitingTheme])
+  }, [images, classifier, parsed, prose, prefix, hasText, lockTheme, autoTheme, awaitingTheme])
 
   const plan = useMemo(
     () =>
@@ -266,7 +262,10 @@ export function TurnView({
     if (locking && !locked && hasText) setLocked(suggested)
   }
   // Frontmatter alone says too little to choose by: wait for the first words of the text itself.
-  const seedSource = opening === undefined ? (bodyText.trim() ? markdown : null) : opening
+  // A turn that ends without a word of its own — a picture and nothing else — has to choose by what it has,
+  // or it would wait for an opening that never comes and stay unseen.
+  const wordless = !streaming && hasText ? markdown : null
+  const seedSource = (opening === undefined ? (bodyText.trim() ? markdown : null) : opening) || wordless
   if (locking && seed === null && seedSource) setSeed(seedSource)
   const seedTheme = useMemo<ThemeChoice | null>(() => {
     if (seed === null) return null
@@ -284,10 +283,6 @@ export function TurnView({
     const opening = parseMarkdown(seed)
     judgeDocument(planDocument({ root: opening.root, frontmatter: opening.frontmatter, idPrefix: prefix }), proseOf(opening.root), classifier, {
       themeOnly: true,
-      themeHint: seedTheme.palette === "paper" ? undefined : seedTheme.palette,
-      // An opening is short and often has no telling words of its own; with nothing
-      // else to go on, the classifier's leading choice is taken on less certainty.
-      confidence: seedTheme.palette === "paper" ? SEED_CONFIDENCE : undefined,
       context: themeContext,
     }).then(
       (judgement) => settle({ ...seedTheme, ...judgement.theme }),
@@ -301,7 +296,7 @@ export function TurnView({
 
   const theme = useMemo<ThemeChoice>(() => {
     const fromFrontmatter = parsed.frontmatter.theme
-    const picked = palettePick ?? (typeof fromFrontmatter === "string" && fromFrontmatter in themes ? (fromFrontmatter as PaletteId) : null)
+    const picked = palettePick ?? (typeof fromFrontmatter === "string" ? findTheme(fromFrontmatter) : null)
     const base = picked ? themeChoice(picked) : locking ? (locked ?? suggested) : suggested
     return { ...base, ...fixedTheme }
   }, [parsed, palettePick, locking, locked, suggested, fixedTheme])
@@ -358,6 +353,8 @@ export function TurnView({
   }, [bubble])
 
   const style = useMemo(() => themeVars(theme, appearance), [theme, appearance])
+  // A night theme is a dark page whatever the rest of the page is.
+  const dark = schemeOf(theme.palette, appearance) === "dark"
   const chartTheme = useMemo(() => chartThemeFor(theme), [theme])
   const setLayout = useCallback((section: string, layout: SectionLayout) => setLayouts((prev) => ({ ...prev, [section]: layout })), [])
   const setViz = useCallback((block: string, kind: VizKind) => setVizPicks((prev) => ({ ...prev, [block]: kind })), [])
@@ -368,12 +365,12 @@ export function TurnView({
       appearance,
       theme,
       chartTheme,
-      portal: { className: cn("smd-portal", appearance === "dark" && "dark"), style },
+      portal: { className: cn("smd-portal", dark && "dark"), style },
       controls,
       setLayout,
       setViz,
     }),
-    [resolveUrl, appearance, theme, chartTheme, style, controls, setLayout, setViz],
+    [resolveUrl, appearance, dark, theme, chartTheme, style, controls, setLayout, setViz],
   )
 
   return (
@@ -381,9 +378,11 @@ export function TurnView({
       <article
         ref={element}
         id={`${id}-turn`}
-        className="smd-turn"
+        className={cn("smd-turn", visible && dark && "dark")}
         style={visible ? style : pendingStyle}
         data-theme={visible ? theme.palette : undefined}
+        // Colours carry over to the plain and the markdown view; the rest of the look belongs to the designed page.
+        {...(visible && view === "designed" ? formAttributes(theme.palette) : undefined)}
         // Themes with a second colour set their quotations in it.
         data-highlight={visible && themes[theme.palette][appearance].highlight ? "" : undefined}
         data-fill={fill || undefined}

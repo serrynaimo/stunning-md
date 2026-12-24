@@ -21,29 +21,25 @@ const classifier = (odds: Record<string, number>, compare = 0.9) => {
 }
 
 describe("judgeDocument", () => {
-  it("lets the document's own vocabulary settle a close call", async () => {
-    const close = { ink: 0.44, midnight: 0.27, paper: 0.17 }
-    expect((await judgeDocument(plan, "", classifier(close).classify)).theme?.palette).toBe("ink")
-    expect((await judgeDocument(plan, "", classifier(close).classify, { themeHint: "midnight" })).theme?.palette).toBe("midnight")
-  })
-
-  it("does not let a keyword hint overturn a confident classifier", async () => {
-    const sure = { ocean: 0.9, midnight: 0.05 }
-    expect((await judgeDocument(plan, "", classifier(sure).classify, { themeHint: "midnight" })).theme?.palette).toBe("ocean")
+  it("takes the classifier's leading theme even when the moods overlap and the votes are spread", async () => {
+    // The plan's own words ("night", "dark") point to midnight; they have no say.
+    const spread = { rose: 0.24, midnight: 0.22, paper: 0.17 }
+    expect((await judgeDocument(plan, "", classifier(spread).classify)).theme?.palette).toBe("rose")
   })
 
   it("keeps the rule-based theme when nothing scores well", async () => {
-    const vague = { ink: 0.2, paper: 0.19, ocean: 0.18 }
+    const vague = { ink: 0.12, paper: 0.11, ocean: 0.1 }
     expect((await judgeDocument(plan, "", classifier(vague).classify)).theme).toBeUndefined()
   })
 
-  it("describes each theme to the classifier by the subjects it suits", async () => {
+  it("describes each theme to the classifier by its look and feel, and asks for the feeling of the page", async () => {
     const { classify, seen } = classifier({ ink: 0.9 })
     await judgeDocument(plan, "", classify)
     const question = seen[0].questions.theme
     expect(question.type).toBe("choice")
+    expect(question.type === "choice" && question.instructions).toContain("same feeling")
     expect(Object.keys(question.criteria)).toHaveLength(21)
-    expect((question.criteria as Record<string, string>).ocean).toBe("business reports, finance, sales, strategy, investors")
+    expect((question.criteria as Record<string, string>).ocean).toBe("Boardroom: cool blue and amber; confident, polished, prosperous")
   })
 
   it("turns a chart back into a table when its numbers are only there to be looked up", async () => {

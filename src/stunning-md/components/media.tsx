@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 import type { ImageRef, MediaVariant } from "../types"
 import { useStunning } from "./context"
-import { safeUrl } from "./flow"
+import { playable, Player, safeUrl } from "./flow"
 
 /** Alt text doubles as a caption only when it reads like one. */
 export function captionOf(image: ImageRef): string | undefined {
@@ -30,8 +30,18 @@ export function Picture({
   const [broken, setBroken] = useState(false)
   const src = safeUrl(resolveUrl(image.src))
   if (!src || broken) {
+    // A link that was shown as the picture it leads to is a link again.
+    if (src && image.href === image.src) {
+      return (
+        <a href={src} target="_blank" rel="noreferrer noopener" className={cn("smd-image-missing", className)}>
+          {image.alt || image.src}
+        </a>
+      )
+    }
     return image.alt ? <span className={cn("smd-image-missing", className)}>{image.alt}</span> : null
   }
+  const kind = playable(src)
+  if (kind) return <Player src={src} kind={kind} label={image.alt} />
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -66,7 +76,8 @@ function Lightbox({ image, onClose }: { image: ImageRef | null; onClose: () => v
 
 function Zoomable({ image, onOpen, className, children }: { image: ImageRef; onOpen: (image: ImageRef) => void; className?: string; children: React.ReactNode }) {
   const href = image.href && safeUrl(image.href)
-  if (href) {
+  // A link to the picture itself leads nowhere else: it is enlarged like any other.
+  if (href && image.href !== image.src) {
     return (
       <a href={href} target="_blank" rel="noreferrer noopener" className={className}>
         {children}
@@ -161,6 +172,15 @@ export function Media({ images, variant }: { images: ImageRef[]; variant: MediaV
           </figure>
         ))}
       </div>
+    )
+  } else if (playable(images[0].src)) {
+    // Played where it stands: nothing to enlarge, so no button around it.
+    const image = images[0]
+    body = (
+      <figure className="smd-media">
+        <Picture image={image} />
+        {captionOf(image) && <figcaption>{captionOf(image)}</figcaption>}
+      </figure>
     )
   } else {
     const image = images[0]

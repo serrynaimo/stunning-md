@@ -1,5 +1,5 @@
-export { StunningMarkdown, type StunningMarkdownProps } from "./components/stunning-markdown"
-export { createChat, chatCompletionsUrl, sortReply, settledMarkdown, wantsContent, BlockSplitter, CHAT_INSTRUCTIONS, chatSystemPrompt, type Chat, type ChatMessage, type TurnEvent, type TurnResult, type ReplyBlock } from "./chat"
+export { StunningMarkdown, type StunningMarkdownProps, type PageContent } from "./components/stunning-markdown"
+export { ASIDE, createChat, chatCompletionsUrl, sortReply, settledMarkdown, wantsContent, BlockSplitter, CHAT_INSTRUCTIONS, chatSystemPrompt, type Chat, type ChatMessage, type TurnEvent, type TurnResult, type ReplyBlock } from "./chat"
 
 // The analysis pipeline is plain functions, usable without React.
 export { parseMarkdown, type ParsedMarkdown, type Frontmatter } from "./parse"
@@ -23,7 +23,8 @@ export {
 export {
   themes,
   themeList,
-  themeTopics,
+  themeMoods,
+  findTheme,
   fontPairings,
   fontPairingList,
   guessTheme,
@@ -34,7 +35,8 @@ export {
   type Theme,
   type FontPairing,
   type HeroTone,
-  type ThemeTopic,
+  type ThemeMood,
+  type ThemeForm,
   type PaletteTokens,
 } from "./theme/themes"
 

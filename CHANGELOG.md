@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Every theme is a page of its own.** The 21 themes shared one layout in different colours. Each now has its own ground, cover, headings, cards, quotations, tables, list markers, spacing and typefaces: `paper` is a letter on yellowed paper in one narrow column, `crimson` a front page, `blueprint` a drawing sheet, `violet` a rounded panel over coloured tiles. The treatments are named in a theme's `form` and written in `looks.css`.
+- **Themes have names that say what they look like.** `midnight` is Night Sky, `crimson` Front Page, `sunset` Golden Hour. Ids are unchanged, so `theme: midnight` still works; frontmatter now takes the name as well. The picker is arranged by mood and shows each theme's feeling beside its name.
+- `midnight` and `console` are dark pages in light mode too.
+- **A title is sized by its length.** It was set at one size however long it was, so a long one filled the first screen. It now gets smaller as it gets longer, filling two to four lines of whatever column the theme gives it, and its longest word always fits on a line. Section headings shrink too once they are long.
+- Four cards are laid out two by two, and text without a heading starts where the title does.
+- The faces of the `rounded`, `gazette` and `poster` pairings.
+- **Themes are chosen by look and feel, not by subject.** The classifier is told each theme's colours, type and mood, and asked which has the feeling of the page: a page on mulled wine can be `rose`, one on smoked brisket `espresso`. A theme is accepted from a probability of 0.15, since moods overlap and the votes are spread. Keywords no longer add to the classifier's vote; they still choose the theme where there is no classifier, or where no theme stands out.
+- A `choice` question to the classifier can carry `instructions`.
+- `CHAT_INSTRUCTIONS` asks for long-form answers where the subject allows it, with a simple question still answered in a paragraph or two, and says how a picture is written.
+- A link to an image file on a line of its own is shown as the picture; if the file cannot be loaded, it is a link again.
+
+### Added
+
+- `findTheme(text)`: the id of the theme meant by an id or a name. `themeMoods`, and a theme's `mood`, `feel`, `form` and `night`.
+- Thirteen typeface pairings: `austere`, `polished`, `earthy`, `future`, `inscription`, `drafting`, `cosmic`, `serene`, `industrial`, `airy`, `opera`, `woodtype`, `phosphor`.
+- `ASIDE`: a `chat` function can yield it after a text that was a remark on the work and not the answer, such as an agent's "Let me look that up" beside a tool call. The remark goes to the conversation, and neither the page nor its theme is made from it.
+
+### Removed
+
+- `judgeDocument`: the `themeHint` option.
+- `themeTopics`, `ThemeTopic` and a theme's `topic`: themes are grouped by `mood` instead (`themeMoods`, `ThemeMood`).
+
 ## 0.2.2
 
 No prop or export was removed or renamed.

@@ -118,7 +118,7 @@ When `streaming` goes back to `false`, the rest of the text is laid out and the 
 
 To do the same outside the component, `settledMarkdown(text)` returns the part of a growing text that is ready, and the heading being written. If your model wraps its answer in remarks ("Sure, here is…"), `sortReply` separates those from the content as it streams — that is what the chat below is built on.
 
-It helps to tell the model what it is writing for. `CHAT_INSTRUCTIONS` is a short system prompt that does: whatever informs is content for a page, so give it a title and sections; prefer tables to prose for figures and `###` blurbs — which become cards — to runs of bullets; write data as a plain markdown table rather than describing or drawing a chart, since the page draws charts itself; add pictures only from image URLs it has looked up; and keep remarks to the reader apart from the content.
+It helps to tell the model what it is writing for. `CHAT_INSTRUCTIONS` is a short system prompt that does: whatever informs is content for a page, so give it a title and sections; write long-form where the subject allows it, and answer a simple question in a paragraph or two; prefer tables to prose for figures and `###` blurbs — which become cards — to runs of bullets; write data as a plain markdown table rather than describing or drawing a chart, since the page draws charts itself; add pictures only from image URLs it has looked up; and keep remarks to the reader apart from the content.
 
 ### Adding chat (optional)
 
@@ -162,7 +162,9 @@ The conversation sits beside the page on a wide screen and in a sheet on a narro
 
 Each answer chooses its theme once, from its opening and the request, and keeps it; a new answer starts with a full window to itself, so it can be brought to the top before it is written. Until that choice is made the page keeps the chat's own plain, neutral look — the one its sidebar and input wear whatever the turns are wearing. While nothing has come back yet, the new turn shows the request itself beside a spinner; it fades as the answer starts, and the spinner stays until the turn is done. On a page with nothing on it yet, the request is shown this way at once, whatever kind of message it turns out to be.
 
-Headings, lists, tables, code and images are always content. A plain paragraph is judged by where it sits and how it reads: remarks come at the start or the end of a reply and usually announce themselves. The classifier is asked about the unclear ones — on its own it is not a reliable judge of this, so it never overrules both position and wording. Without a classifier, the first paragraph of a reply is taken as commentary, and so is the last.
+Headings, lists, tables, code and images are always content. So is a link to an image file on a line of its own. A plain paragraph is judged by where it sits and how it reads: remarks come at the start or the end of a reply and usually announce themselves. The classifier is asked about the unclear ones — on its own it is not a reliable judge of this, so it never overrules both position and wording. Without a classifier, the first paragraph of a reply is taken as commentary, and so is the last.
+
+An agent that looks things up before it answers says so on the way ("Let me check the forecast"). If yours reports which text that was, your `chat` function can pass it on: `yield ASIDE` after such a remark, and it goes to the conversation without anything being asked, while the answer — and the theme chosen from its opening — starts with what comes next. A text with headings in it stays on the page all the same.
 
 The open document and the conversation so far are sent to the chat model with each request, after `CHAT_INSTRUCTIONS` as the system prompt. `chatInstructions` adds to that prompt — who the page is for, a house style, what the model may look up: `<StunningMarkdown chat={chat} chatInstructions="Write for a board of directors. Amounts in euros." />`. `chatSystemPrompt(document, instructions)` builds the same system message for a chat of your own.
 
@@ -247,11 +249,13 @@ plan.sections.map((s) => [s.titleText, s.layout, s.reason])
 
 Every chart keeps its data one click away: a small button opens the underlying table in a popover, and tables can be copied as tab-separated text for pasting into a spreadsheet.
 
+A link to an image file on a line of its own is shown as the picture, whether it is written as the bare address or as `[what it shows](photo.jpg)`; if the file cannot be loaded, it is a link again. In a sentence, a list or a table it stays a link.
+
 The rest of markdown works as you would expect: GFM tables, task lists, strikethrough, autolinks and footnotes; fenced code with syntax highlighting and a copy button; `$inline$` and `$$block$$` maths; YAML frontmatter (`title`, `description`, `image`, `theme`, `author`, `date`, `category`). Raw HTML is never injected — images, links, line breaks and text are recovered from it and the rest is dropped.
 
 A hero is only built when there is something to build it from: a title, or a leading image large or logo-like enough to carry one. A document that opens with plain paragraphs simply starts with its text.
 
-Readers stay in control. A three-position switch in the top bar moves between the markdown text, a plain conventional rendering, and the designed page; with `editable`, the text can be changed there and is laid out afresh on switching back. A theme picker — arranged by subject, with a switch for whether themes should match the content at all — and a light/dark switch sit beside it, each section has a `⋯` menu offering only the layouts its content can fill, and each chart can be switched between the forms its data supports. `controls={false}` hides all of these.
+Readers stay in control. A three-position switch in the top bar moves between the markdown text, a plain conventional rendering, and the designed page; with `editable`, the text can be changed there and is laid out afresh on switching back. A theme picker — arranged by mood, each theme with its feeling beside its name, and a switch for whether themes should match the content at all — and a light/dark switch sit beside it, each section has a `⋯` menu offering only the layouts its content can fill, and each chart can be switched between the forms its data supports. `controls={false}` hides all of these.
 
 ## How decisions are made
 
@@ -259,12 +263,12 @@ Readers stay in control. A three-position switch in the top bar moves between th
 2. **Measure** — each image is loaded in the browser to learn its natural size. An image that cannot be measured is never promoted to a hero or full-screen layout.
 3. **Plan** — `planDocument` turns tree + image sizes into a `DocumentPlan`. It is a pure function: the same input always gives the same plan, and every section records the `reason` for its layout.
 4. **Judge** *(optional)* — `judgeDocument` asks the classifier a handful of questions and each answer is fed back into the plan as it lands:
-   - which theme suits the content — each option tells the classifier the subjects the theme is for;
+   - which theme suits the content — each option tells the classifier how the theme looks and feels, and it picks the one with the mood of the page;
    - whether a table's numbers are measurements to compare or reference values to look up;
    - whether rows are parts of a whole (donut) or independent (bar);
    - whether the leading image is fit to be the hero.
 
-The document's own vocabulary counts as evidence too: when the classifier is torn between themes, keywords in the text settle it, but they cannot overturn a classifier that is sure. Without a classifier, the theme is chosen from those keywords alone.
+With a classifier, themes go by mood rather than by subject: a page on mulled wine can be `rose` and one on smoked brisket `espresso`, though both are recipes. Without a classifier, or when no theme stands out, the theme is chosen from the keywords in the text, which can only tell its subject.
 
 While this happens the page shows a loader, with the document already laid out beneath it. Questions are asked top-down and all at once — nothing waits for scrolling. The loader lifts as soon as the theme and its fonts are in and no unanswered question concerns a block in the first two screens, so what the reader sees does not move; answers for tables further down are applied as they arrive. `maxWaitMs` caps the wait.
 
@@ -272,22 +276,35 @@ Chart forms follow a few fixed rules: one unit per axis (columns with different 
 
 ## Themes
 
-There are 21 themes, each a complete look — light and dark colours, a typeface pairing and a corner style:
+There are 21 themes, each a complete look. The name is what readers pick it by; the id is what goes into `theme.palette`. Frontmatter takes either: `theme: midnight` or `theme: Night Sky`.
 
-`paper` · `ink` · `ocean` · `forest` · `sunset` · `violet` · `terminal` · `chambers` · `academia` · `blueprint` · `midnight` · `rose` · `sand` · `citrus` · `crimson` · `slate` · `lagoon` · `plum` · `poster` · `espresso` · `console`
+| Mood | Themes |
+| --- | --- |
+| Calm | **Stark** `ink` · **Woodland** `forest` · **Quiet Stone** `sand` · **Lagoon** `lagoon` |
+| Warm | **Old Letters** `paper` · **Golden Hour** `sunset` · **Candlelight** `rose` · **Dark Roast** `espresso` |
+| Crisp | **Boardroom** `ocean` · **Control Room** `terminal` · **Blueprint** `blueprint` · **Heavy Duty** `slate` |
+| Grand | **Ceremony** `chambers` · **Old Library** `academia` · **Velvet** `plum` |
+| Bold | **Ultraviolet** `violet` · **Confetti** `citrus` · **Front Page** `crimson` · **Billboard** `poster` |
+| After dark | **Night Sky** `midnight` · **Hacker** `console` |
 
-The themes are meant to look unlike one another. Pages are coloured rather than tinted — a sunny yellow, an aqua, a blueprint blue, a wine red at night — with cards a clear step lighter or darker than the page. And a hero led by its text opens one of three ways, set per theme as `hero`: `wash` (a soft glow of the accent on the page), `block` (a cover in the accent colour) or `ink` (a cover in the theme's darkest tone, the page's colours reversed). A hero with a photograph or a logo keeps the page as it is.
+Two themes never share a page with the colours changed. Beside its light and dark colours and a typeface pairing of its own, each has a `form`: what the page is made of (paper, graph paper, a starry sky), what is drawn on its cover (hills, a velvet curtain, a front page), how headings, cards, quotations, tables and list markers are treated, whether text runs in one narrow column or beside its headings, and how much air there is between sections. Each value names a block of rules in `looks.css`, written against the theme's variables, so a new theme can reuse any of them. What is drawn stays plain — a few large shapes, light, a texture — so that the words are what is looked at.
 
-About half the themes also carry a second colour (`highlight`) — amber beside corporate blue, lime beside purple, coral beside teal. It runs through the page in small things, so that it never turns up just once: a stripe under the cover, a short rule over every section heading, the reading progress in the bar. Quotations are set in it — a band across the page for one that is a section of its own, a block for one inside an article. Themes without a second colour reverse into ink for those instead.
+Titles are as large as their length allows: a few words are set big, and a long title gets smaller until it fills two to four lines of its column, with its longest word always on one line.
 
-There are also 14 typeface pairings (`editorial`, `modern`, `technical`, `elegant`, `friendly`, `classic`, `scholarly`, `geometric`, `luxe`, `rounded`, `gazette`, `slab`, `poster`, `mono`), loaded from Google Fonts.
+A hero led by its text takes its colours one of three ways, set as `hero`: `wash` (the page's own), `block` (the accent, or a `cover` colour kept for it) or `ink` (the theme's darkest tone, the page's colours reversed). A hero with a photograph or a logo keeps the page as it is.
+
+The two after-dark themes are `night` themes: a starlit sky or a phosphor screen only exists in the dark, so they are dark pages in light mode too, a shade lighter than at night. Every other theme follows the reader's setting.
+
+About half the themes also carry a second colour (`highlight`): amber beside corporate blue, lime beside purple, coral beside teal. It runs through the page in small things, such as the marks over headings and the reading progress in the bar, and a quotation that is a section of its own is a band of it (in Lagoon and Night Sky, where that much of it would break the mood, a band of the cover's colours). Themes without one reverse into ink there instead.
+
+Every theme has its own of the 27 typeface pairings, loaded from Google Fonts; `fonts` can be set to any of them.
 
 Charts follow the theme too:
 
-- **Colours** — each theme's series colours are grown from its accent. The accent leads; every further colour is the candidate that stays furthest from those before it, at the accent's own intensity, so a muted theme gets muted charts and a vivid one vivid charts. Every palette must keep neighbouring series apart for readers with red-green colour-vision deficiency as well as full colour vision, sit inside a legible lightness band, and hold 3:1 contrast against the page — a unit test enforces this for all 21 themes in both modes.
+- **Colours** — each theme's series colours are grown from its accent. The accent leads; every further colour is the candidate that stays furthest from those before it, at the accent's own intensity, so a muted theme gets muted charts and a vivid one vivid charts. Every palette must keep neighbouring series apart for readers with red-green colour-vision deficiency as well as full colour vision, sit inside a legible lightness band, and hold 3:1 contrast against what the chart is drawn on — a unit test enforces this for all 21 themes in both modes.
 - **Drawing style** — each theme names one of four chart styles: `linework` (monochrome ink with dashes and hatching, monospaced labels), `instrument` (rounded, saturated marks on a dotted grid), `soft` (gradients and depth) or `flat` (plain solid colour).
 
-Themes are defined in `src/stunning-md/theme/themes.ts`, and fall into six families by subject — writing, business and official, technology, places and lifestyle, nature and health, culture and play — which is how the picker arranges them. A theme's `description`, the subjects it suits, is all the classifier reads when choosing, so adding a theme means adding one entry there. Name subjects, not moods or colours, and keep it short: on a set of documents of known subject, subjects alone picked a fitting theme more often than subjects with colours and typefaces beside them, in half the time — classifier latency grows with the total length of these strings.
+Themes are defined in `src/stunning-md/theme/themes.ts`, and fall into six moods, which is how the picker arranges them. A theme's `description` — its colours, its type and its mood in a few words — is, with the theme's name, all the classifier reads when choosing, so adding a theme means adding one entry there. Name no subjects, and prefer words for a place or a feeling: ones that describe plain writing, such as "precise" or "formal", draw in every matter-of-fact page. How often a theme is picked depends on the classifier as much as on the words, so try new wording on pages of your own. Keep it short — classifier latency grows with the total length of these strings.
 
 Themes are applied as CSS variables scoped to the component, so the page around it is unaffected.
 
@@ -323,6 +340,7 @@ A few settings shape the demo at build time (`.env.local`, or the environment of
 | `NEXT_PUBLIC_START=blank` | Open on a blank page to chat into, when the site has a chat model, where the landing page would be. The round button beside the input then starts a new blank page; `?open` in the address asks for the landing page. |
 | `NEXT_PUBLIC_SITE_API=1` | For a static export copied to a host that answers `<base>/api/classify` and `<base>/api/chat` itself — a reverse proxy in front of a classifier and a chat model, say. A `GET` must answer `{"configured": true}` and a `POST` behave as the routes in `src/app/api` do; the page then uses them as it does on the server build, and no key is in the site. |
 | `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_APP_ICON` | A name, and the address of a square 512 px PNG, make the site installable to a phone's home screen under that name and icon. The icon has to be reachable without a login. |
+| `APP_ICON_FILE` | The icon as a PNG file on the build machine (180 px is enough for a phone): it is written into the page and the manifest themselves, for a site where nothing is reachable without a login. The address, if given too, is then only the browser tab's icon. |
 
 ### Hosting it on GitHub Pages
 
@@ -342,7 +360,7 @@ src/stunning-md/          the library
   analyze/                layout planning, table inference, image probing
   classifier.ts           questions, client, applying answers
   chat.ts                 chat client, and sorting a reply into commentary and content
-  theme/                  palettes, typefaces, chart colours and styles
+  theme/                  palettes, typefaces, chart colours and styles; looks.css, what each theme does with the page
   components/             React rendering
   stunning.css            typography and layouts, scoped to .smd
   package.css             entry for the stylesheet shipped to npm

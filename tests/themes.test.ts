@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { describeTheme, fontPairings, themeList, themeTopics } from "@/stunning-md/theme/themes"
+import { describeTheme, findTheme, fontPairings, schemeOf, themeList, themeMoods } from "@/stunning-md/theme/themes"
 
 const lum = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
@@ -36,8 +36,9 @@ it("secondary text is strong enough to carry a lead paragraph", () => {
 })
 
 it("a cover's text is legible too", () => {
-  // The cover is the accent itself with the accent's own text colour on it.
-  const soft = themeList.filter((theme) => theme.hero === "block").flatMap((theme) => (["light", "dark"] as const).filter((mode) => contrast(theme[mode].accentFg, theme[mode].accent) < 6.5).map((mode) => `${theme.id} ${mode}`))
+  // The cover is the accent itself with the accent's own text colour on it, or a pair of its own.
+  const cover = (t: (typeof themeList)[number]["light"]) => t.cover ?? { bg: t.accent, fg: t.accentFg }
+  const soft = themeList.filter((theme) => theme.hero === "block").flatMap((theme) => (["light", "dark"] as const).filter((mode) => contrast(cover(theme[mode]).fg, cover(theme[mode]).bg) < 6.5).map((mode) => `${theme.id} ${mode}`))
   expect(soft).toEqual([])
   const bad: string[] = []
   for (const theme of themeList) {
@@ -71,19 +72,40 @@ it("a theme's second colour carries its text and is not its accent again", () =>
 it("themes do not all open the same way, or sit on the same near-white page", () => {
   const tones = new Set(themeList.map((theme) => theme.hero))
   expect(tones.size).toBe(3)
+  // Each draws its own cover, dresses its headings its own way, and shares its typefaces with none.
+  for (const part of [(t: (typeof themeList)[number]) => t.form.cover, (t: (typeof themeList)[number]) => t.fonts]) expect(new Set(themeList.map(part)).size).toBe(themeList.length)
+  const shapes = themeList.map((theme) => [theme.form.column, theme.form.headings, theme.form.cards, theme.form.quote, theme.form.table].join())
+  expect(new Set(shapes).size).toBe(themeList.length)
   // Fewer than a third of the light pages may be as pale as plain paper.
   const pale = themeList.filter((theme) => lum(theme.light.bg) > 0.9)
   expect(pale.length).toBeLessThan(themeList.length / 3)
 })
 
-it("every theme names a typeface pairing, belongs to a topic, and tells the classifier its subjects alone", () => {
+it("every theme names a typeface pairing, belongs to a mood, and tells the classifier its look and its mood", () => {
   for (const theme of themeList) {
     expect(fontPairings[theme.fonts], theme.id).toBeDefined()
-    expect(themeTopics.map((topic) => topic.id), theme.id).toContain(theme.topic)
-    expect(describeTheme(theme)).toBe(theme.description)
-    expect(describeTheme(theme)).not.toContain(theme.look)
+    expect(themeMoods.map((mood) => mood.id), theme.id).toContain(theme.mood)
+    expect(describeTheme(theme)).toBe(`${theme.name}: ${theme.description}`)
+    // Colours and type, then the mood in a few words.
+    expect(theme.description, theme.id).toMatch(/^[^;]+; [^;,]+, [^;,]+, [^;]+$/)
   }
   // Latency grows with the total length of what the classifier reads.
-  expect(themeList.reduce((sum, theme) => sum + describeTheme(theme).length, 0)).toBeLessThan(1300)
-  for (const topic of themeTopics) expect(themeList.some((theme) => theme.topic === topic.id), topic.id).toBe(true)
+  expect(themeList.reduce((sum, theme) => sum + describeTheme(theme).length, 0)).toBeLessThan(1650)
+  for (const mood of themeMoods) expect(themeList.filter((theme) => theme.mood === mood.id).length, mood.id).toBeGreaterThanOrEqual(2)
+})
+
+it("a night theme is a dark page in both modes, and every other theme follows the reader", () => {
+  for (const theme of themeList) {
+    expect(lum(theme.dark.bg), theme.id).toBeLessThan(0.05)
+    if (theme.night) expect(lum(theme.light.bg), theme.id).toBeLessThan(0.05)
+    else expect(lum(theme.light.bg), theme.id).toBeGreaterThan(0.5)
+    expect(schemeOf(theme.id, "light")).toBe(theme.night ? "dark" : "light")
+    expect(schemeOf(theme.id, "dark")).toBe("dark")
+  }
+})
+
+it("a theme is found by its id or by the name readers know it by", () => {
+  for (const theme of themeList) for (const text of [theme.id, theme.name, theme.name.toLowerCase().replace(/ /g, "-")]) expect(findTheme(text), text).toBe(theme.id)
+  expect(new Set(themeList.map((theme) => theme.name)).size).toBe(themeList.length)
+  expect(findTheme("nothing of the kind")).toBeNull()
 })

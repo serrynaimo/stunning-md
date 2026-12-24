@@ -52,6 +52,11 @@ export function slugify(text: string, taken: Set<string>): string {
   return slug
 }
 
+/** Whether an address is that of an image file, going by its name — and not of a wiki's or a repository's page about one. */
+export function isPictureAddress(url: string): boolean {
+  return /^[^?#]+\.(?:jpe?g|png|webp|gif|avif|svg)(?:[?#]|$)/i.test(url) && !/\/(?:wiki|blob)\//.test(url)
+}
+
 /** The images a paragraph consists of, if it holds nothing but images (optionally linked). */
 export function imagesOnly(children: PhrasingContent[]): { image: Image; href?: string }[] | null {
   const found: { image: Image; href?: string }[] = []

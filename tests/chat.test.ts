@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { BlockSplitter, createChat, settledMarkdown, sortReply, wantsContent, type TurnEvent } from "@/stunning-md/chat"
+import { ASIDE, BlockSplitter, createChat, settledMarkdown, sortReply, wantsContent, type TurnEvent } from "@/stunning-md/chat"
 import type { ClassifierAnswers, ClassifierRequest } from "@/stunning-md/classifier"
 
 /** Feeds text a few characters at a time, the way a model streams it. */
@@ -55,6 +55,21 @@ describe("BlockSplitter", () => {
     expect(blocks[1]).toMatchObject({ kind: "heading", depth: 1, text: "# Pour-over at home" })
     // A blank line inside a code fence does not end the block.
     expect(blocks[12].text).toBe("```text\nbloom 30s\n\npour to 250g\n```")
+  })
+
+  it("takes a link to an image file on its own line for content, not for prose", () => {
+    const blocks = (text: string) => {
+      const splitter = new BlockSplitter()
+      return [...splitter.push(text), ...splitter.end()].map((b) => [b.kind, b.text])
+    }
+    expect(blocks("Serve it hot.\nhttps://example.com/a.jpg?crop=1.00xw:0.667xh;0,0.272xh&resize=640:*\nSome text.")).toEqual([
+      ["paragraph", "Serve it hot."],
+      ["other", "https://example.com/a.jpg?crop=1.00xw:0.667xh;0,0.272xh&resize=640:*"],
+      ["paragraph", "Some text."],
+    ])
+    expect(blocks("[Mulled wine](https://example.com/b_(1).PNG)")[0][0]).toBe("other")
+    for (const text of ["https://example.com/recipe", "[A recipe](https://example.com/recipe)", "See https://example.com/a.jpg for one."]) expect(blocks(text)).toEqual([["paragraph", text]])
+    expect(blocks("```text\nhttps://example.com/a.jpg\n```")).toHaveLength(1)
   })
 
   it("treats a heading as its own block even without blank lines", () => {
@@ -239,6 +254,67 @@ describe("titles and context", () => {
     expect(chatSystemPrompt("", "  \n ")).toBe(CHAT_INSTRUCTIONS)
     expect(chatSystemPrompt("", " Write for a board of directors. ")).toBe(`${CHAT_INSTRUCTIONS}\n\nWrite for a board of directors.`)
     expect(chatSystemPrompt("# Title", "Be brief.")).toBe(`${CHAT_INSTRUCTIONS}\n\nBe brief.${documentContext("# Title")}`)
+  })
+})
+
+describe("a reply whose stream marks its remarks", () => {
+  /** Each text as it streams, with the mark after all but the last — or after those named. */
+  async function* working(texts: string[], marked = texts.map((_, i) => i < texts.length - 1)) {
+    for (const [i, text] of texts.entries()) {
+      yield* streamOf(i ? `\n\n${text}` : text)
+      if (marked[i]) yield ASIDE
+    }
+  }
+  const sort = async (stream: AsyncIterable<string | typeof ASIDE>, classify?: (request: ClassifierRequest) => Promise<ClassifierAnswers>) => {
+    const events: TurnEvent[] = []
+    const result = await sortReply({ stream, request: "What is the weather in Rome?", classify, onEvent: (e) => events.push(e) })
+    return { events, result, remarks: events.filter((e) => e.type === "commentary").map((e) => (e as { text: string }).text) }
+  }
+  /** Takes nothing for a remark, and every opening for an answer. */
+  const deaf = (asked: string[] = []) => async (request: ClassifierRequest): Promise<ClassifierAnswers> => {
+    asked.push(request.state)
+    return request.questions.answers ? { answers: { type: "noul", noul: 0.9 } } : { commentary: { type: "noul", noul: 0 } }
+  }
+  const ANSWER = "# Rome is sunny\n\nDry until Friday.\n\n## Tomorrow\n\nTwenty degrees."
+
+  it("sends them to the conversation without asking anything about them", async () => {
+    const asked: string[] = []
+    const { result, remarks, events } = await sort(working(["Checking the forecast for the city.", "Two sources differ, reading a third.", ANSWER]), deaf(asked))
+    expect(remarks).toEqual(["Checking the forecast for the city.", "Two sources differ, reading a third."])
+    expect(result.content).toBe(ANSWER)
+    expect(result.raw).toContain("Checking the forecast")
+    expect(asked.join("\n")).not.toMatch(/Checking|Two sources/)
+    // The first thing the page is given — what its theme is chosen from — is the answer's own opening.
+    expect((events.find((e) => e.type === "content") as { markdown: string }).markdown).toMatch(/^# Rome is sunny/)
+  })
+
+  it("judges the paragraph after them as the opening of the reply", async () => {
+    const asked: string[] = []
+    const { result } = await sort(working(["Checking the forecast for the city.", "Rome is dry until Friday."]), deaf(asked))
+    expect(result.content).toBe("Rome is dry until Friday.")
+    expect(asked).toContain("User: What is the weather in Rome?\nAssistant: Rome is dry until Friday.")
+  })
+
+  it("lets an answer follow a remark that was taken for a reply without one", async () => {
+    // The first paragraph is complete, and judged, before the mark arrives.
+    const unsure = async (request: ClassifierRequest): Promise<ClassifierAnswers> =>
+      request.questions.answers ? { answers: { type: "noul", noul: request.state.includes("not found") ? 0.1 : 0.9 } } : { commentary: { type: "noul", noul: 0 } }
+    const { result, events } = await sort(working(["The forecast was not found.\n\nTrying another source.", "Rome is dry until Friday."]), unsure)
+    expect(events.filter((e) => e.type === "answer").map((e) => (e as { answered: boolean }).answered)).toEqual([false, true])
+    expect(result.content).toBe("Rome is dry until Friday.")
+  })
+
+  it("keeps an answer the agent went on working from, whole", async () => {
+    const { result, remarks } = await sort(working([ANSWER, "Saved it as well."], [true, false]), deaf())
+    expect(result.content.startsWith(ANSWER)).toBe(true)
+    expect(remarks).not.toContain("Twenty degrees.")
+    // The same when the heading is all that was still arriving.
+    expect((await sort(working(["# Rome is sunny", "Dry until Friday."]), deaf())).result.content).toBe("# Rome is sunny\n\nDry until Friday.")
+  })
+
+  it("is one symbol from every entry point", async () => {
+    expect((await import("@/stunning-md/core")).ASIDE).toBe(ASIDE)
+    expect(ASIDE).toBe(Symbol.for("stunning-md.aside"))
   })
 })
 

@@ -661,10 +661,10 @@
 .smd-sidebar-meta {
   padding-inline: 1.5rem;
 }
+/* The sidebar is for finding one's way: it is set in the text's face throughout. */
 .smd-sidebar-title {
-  font-family: var(--smd-font-heading);
-  font-weight: var(--smd-heading-weight);
-  letter-spacing: var(--smd-tracking);
+  font-family: var(--smd-font-body);
+  font-weight: 600;
   font-size: 1rem;
 }
 .smd-sidebar-meta {

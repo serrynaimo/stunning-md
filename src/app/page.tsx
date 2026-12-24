@@ -84,16 +84,16 @@ const unchanging = () => () => {}
 /**
  * `?f=` in the address carries a whole markdown document to open, `?u=` the address of one, and
  * `?q=` a request for the chat to answer as soon as the page is open — on that document, when one
- * is given. Read once, when the page is in the browser.
+ * is given. `?blank` asks for an empty page to chat into. Read once, when the page is in the browser.
  */
-type Passed = { markdown: string | null; url: string | null; request: string | null }
-const NOTHING_PASSED: Passed = { markdown: null, url: null, request: null }
+type Passed = { markdown: string | null; url: string | null; request: string | null; blank: boolean }
+const NOTHING_PASSED: Passed = { markdown: null, url: null, request: null, blank: false }
 let passed: Passed | undefined
 const passedInAddress = () => {
   if (passed) return passed
   const params = new URLSearchParams(window.location.search)
   const markdown = params.get("f")
-  return (passed = { markdown: markdown?.trim() ? markdown : null, url: params.get("u")?.trim() || null, request: params.get("q")?.trim() || null })
+  return (passed = { markdown: markdown?.trim() ? markdown : null, url: params.get("u")?.trim() || null, request: params.get("q")?.trim() || null, blank: params.has("blank") })
 }
 /** A page with nothing on it yet, to chat into. */
 const BLANK: Loaded = { name: "New page", markdown: "", assets: new Map() }
@@ -277,8 +277,9 @@ export default function Home() {
   const unopened = typeof passed === "string" ? passed : page === 0 && typeof linked === "string" ? linked : null
   const remark = unopened && fromAddress.request ? `${unopened} The question that came with it wasn't asked.` : unopened
   const request = page === 0 && !unopened ? fromAddress.request : null
+  const blank = page === 0 && fromAddress.blank
   const opened = doc ?? passedDoc ?? linkedDoc ?? (linking ? OPENING : null)
-  const shown = opened ?? (blankStart || ((request || unopened) && chat) ? BLANK : null)
+  const shown = opened ?? (blankStart || ((request || unopened || blank) && chat) ? BLANK : null)
   const typed = useTyped(shown?.markdown ?? "", !!shown?.typed)
   const fileInput = useRef<HTMLInputElement>(null)
   const folderInput = useRef<HTMLInputElement>(null)
@@ -383,7 +384,7 @@ export default function Home() {
   if (shown && (site === "unknown" || siteChatState === "unknown")) return null
   // A site that opens on the blank page — or is asked something in the address — shows nothing
   // until it knows whether it has a chat model to open it with.
-  if ((request || (START_BLANK && !landing)) && !opened && siteChatState === "unknown") return null
+  if ((request || blank || (START_BLANK && !landing)) && !opened && siteChatState === "unknown") return null
 
   if (shown) {
     // One round button stands for the open page: it closes it and goes back to the start.
@@ -512,6 +513,7 @@ export default function Home() {
               event.target.value = ""
             }}
           />
+          {blank && !chat && !error && !unopened && <p className="text-sm text-balance text-muted-foreground">A blank page is written by a chat model. Add one below and it opens.</p>}
           {(error ?? unopened) && (
             <p role="alert" className="text-sm text-destructive">
               {error ?? unopened}

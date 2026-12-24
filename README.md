@@ -276,13 +276,13 @@ Chart forms follow a few fixed rules: one unit per axis (columns with different 
 
 ## Themes
 
-There are 21 themes, each a complete look. The name is what readers pick it by; the id is what goes into `theme.palette`. Frontmatter takes either: `theme: midnight` or `theme: Night Sky`.
+There are 22 themes, each a complete look. The name is what readers pick it by; the id is what goes into `theme.palette`. Frontmatter takes either: `theme: midnight` or `theme: Night Sky`.
 
 | Mood | Themes |
 | --- | --- |
 | Calm | **Stark** `ink` · **Woodland** `forest` · **Quiet Stone** `sand` · **Lagoon** `lagoon` |
 | Warm | **Old Letters** `paper` · **Golden Hour** `sunset` · **Candlelight** `rose` · **Dark Roast** `espresso` |
-| Crisp | **Boardroom** `ocean` · **Control Room** `terminal` · **Blueprint** `blueprint` · **Heavy Duty** `slate` |
+| Crisp | **Workbench** `plain` · **Boardroom** `ocean` · **Control Room** `terminal` · **Blueprint** `blueprint` · **Heavy Duty** `slate` |
 | Grand | **Ceremony** `chambers` · **Old Library** `academia` · **Velvet** `plum` |
 | Bold | **Ultraviolet** `violet` · **Confetti** `citrus` · **Front Page** `crimson` · **Billboard** `poster` |
 | After dark | **Night Sky** `midnight` · **Hacker** `console` |
@@ -301,10 +301,10 @@ Every theme has its own of the 27 typeface pairings, loaded from Google Fonts; `
 
 Charts follow the theme too:
 
-- **Colours** — each theme's series colours are grown from its accent. The accent leads; every further colour is the candidate that stays furthest from those before it, at the accent's own intensity, so a muted theme gets muted charts and a vivid one vivid charts. Every palette must keep neighbouring series apart for readers with red-green colour-vision deficiency as well as full colour vision, sit inside a legible lightness band, and hold 3:1 contrast against what the chart is drawn on — a unit test enforces this for all 21 themes in both modes.
+- **Colours** — each theme's charts have colours of their own, in `theme/series.ts`: its accent, then colours from the same picture, such as wine, dusty rose and gilt in Candlelight, or phosphor green, amber and cyan in Hacker. Every palette must keep neighbouring series apart for readers with red-green colour-vision deficiency as well as full colour vision, sit inside a legible lightness band, and hold 3:1 contrast against what the chart is drawn on — a unit test enforces this for all 22 themes in both modes.
 - **Drawing style** — each theme names one of four chart styles: `linework` (monochrome ink with dashes and hatching, monospaced labels), `instrument` (rounded, saturated marks on a dotted grid), `soft` (gradients and depth) or `flat` (plain solid colour).
 
-Themes are defined in `src/stunning-md/theme/themes.ts`, and fall into six moods, which is how the picker arranges them. A theme's `description` — its colours, its type and its mood in a few words — is, with the theme's name, all the classifier reads when choosing, so adding a theme means adding one entry there. Name no subjects, and prefer words for a place or a feeling: ones that describe plain writing, such as "precise" or "formal", draw in every matter-of-fact page. How often a theme is picked depends on the classifier as much as on the words, so try new wording on pages of your own. Keep it short — classifier latency grows with the total length of these strings.
+Themes are defined in `src/stunning-md/theme/themes.ts`, and fall into six moods, which is how the picker arranges them. A theme's `description` — its colours, its type and its mood in a few words — is, with the theme's name, all the classifier reads when choosing, so adding a theme means adding one entry there, and its chart colours in `series.ts`. Name no subjects, and prefer words for a place or a feeling: ones that describe plain writing, such as "precise" or "formal", draw in every matter-of-fact page. How often a theme is picked depends on the classifier as much as on the words, so try new wording on pages of your own. Keep it short — classifier latency grows with the total length of these strings.
 
 Themes are applied as CSS variables scoped to the component, so the page around it is unaffected.
 
@@ -322,7 +322,7 @@ npm run dev
 
 Samples live in `public/samples/` and open directly with `?sample=annual-report`, `kyoto`, `readme`, `essay`, `after-dark` or `roastery`. Add `&stream` — `?sample=roastery&stream` — to have the sample played out a little at a time, as a model would write it, and see the `streaming` prop at work.
 
-`?f=` opens the markdown it carries — the whole document, URL-encoded — and `?u=` the markdown file at an address, and `?q=` sends a request to the chat as soon as the page is open; given with either, the request is about that document. All three are taken out of the address once read, so a reload does not repeat them.
+`?f=` opens the markdown it carries — the whole document, URL-encoded — and `?u=` the markdown file at an address, and `?q=` sends a request to the chat as soon as the page is open; given with either, the request is about that document. All three are taken out of the address once read, so a reload does not repeat them. `?blank` opens an empty page to chat into; without a chat model there is nothing to write on it, so the landing page asks for one first.
 
 `?u=` reads a file on the same site, or on another one over https that lets other sites read its files (raw GitHub and Gist addresses do). The browser fetches it, not the server, and sends another site neither this site's cookies nor its address with the request. A web page, a file that is not text, or one over 1 MB is refused. Relative pictures and links in it point next to the file, and like any markdown it is only laid out, never run: HTML in it becomes plain text, pictures and links. When a document from `?f=` or `?u=` cannot be opened, the page opens without it and the chat says why, in plain words; a request that came with it is not sent.
 

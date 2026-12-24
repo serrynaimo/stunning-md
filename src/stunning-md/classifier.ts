@@ -94,7 +94,7 @@ const THEME_INSTRUCTIONS = "Which look gives off the same feeling as this page?"
 
 /**
  * The least probability a theme is accepted at. Moods overlap more than subjects do,
- * so the votes are spread: this is three times what each of 21 themes gets by chance.
+ * so the votes are spread: this is three times what each of 22 themes gets by chance.
  */
 const THEME_CONFIDENCE = 0.15
 

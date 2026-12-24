@@ -164,6 +164,8 @@ Each answer chooses its theme once, from its opening and the request, and keeps 
 
 Headings, lists, tables, code and images are always content. A plain paragraph is judged by where it sits and how it reads: remarks come at the start or the end of a reply and usually announce themselves. The classifier is asked about the unclear ones — on its own it is not a reliable judge of this, so it never overrules both position and wording. Without a classifier, the first paragraph of a reply is taken as commentary, and so is the last.
 
+An agent that looks things up before it answers says so on the way ("Let me check the forecast"). If yours reports which text that was, your `chat` function can pass it on: `yield ASIDE` after such a remark, and it goes to the conversation without anything being asked, while the answer — and the theme chosen from its opening — starts with what comes next. A text with headings in it stays on the page all the same.
+
 The open document and the conversation so far are sent to the chat model with each request, after `CHAT_INSTRUCTIONS` as the system prompt. `chatInstructions` adds to that prompt — who the page is for, a house style, what the model may look up: `<StunningMarkdown chat={chat} chatInstructions="Write for a board of directors. Amounts in euros." />`. `chatSystemPrompt(document, instructions)` builds the same system message for a chat of your own.
 
 ### Props

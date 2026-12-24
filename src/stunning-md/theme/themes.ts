@@ -45,6 +45,7 @@ export type ThemeForm = {
   ground: "plain" | "fibre" | "kraft" | "dots" | "polka" | "grid" | "glow" | "stars" | "scanlines"
   /** What is drawn on a text-led hero. */
   cover:
+    | "open"
     | "letter"
     | "void"
     | "sweep"
@@ -69,8 +70,8 @@ export type ThemeForm = {
   align: "start" | "centre"
   /** `aside` hangs headings beside the text, `book` sets one narrow centred column, `stack` puts headings on top of the full width. */
   column: "aside" | "book" | "stack"
-  headings: "plain" | "rule" | "topline" | "sprig" | "sunrise" | "spot" | "index" | "numeral" | "pilcrow" | "balloon" | "beam" | "vow" | "swash" | "plate" | "ripple" | "ornament" | "boxed" | "double" | "hash"
-  cards: "rule" | "lift" | "fill" | "postcard" | "bento" | "ticks" | "frame" | "catalogue" | "sheet" | "glass" | "petal" | "bare" | "sticker" | "column" | "plate" | "bubble" | "playbill" | "block" | "menu" | "ascii"
+  headings: "plain" | "underline" | "rule" | "topline" | "sprig" | "sunrise" | "spot" | "index" | "numeral" | "pilcrow" | "balloon" | "beam" | "vow" | "swash" | "plate" | "ripple" | "ornament" | "boxed" | "double" | "hash"
+  cards: "outline" | "rule" | "lift" | "fill" | "postcard" | "bento" | "ticks" | "frame" | "catalogue" | "sheet" | "glass" | "petal" | "bare" | "sticker" | "column" | "plate" | "bubble" | "playbill" | "block" | "menu" | "ascii"
   quote: "bar" | "block" | "centred" | "mark" | "ruled" | "bubble" | "prompt"
   table: "box" | "ruled" | "striped" | "heavy" | "dashed"
   marker: "dot" | "square" | "dash" | "diamond" | "leaf" | "ring" | "arrow" | "bright" | "caret"
@@ -256,6 +257,23 @@ export const themes: Record<PaletteId, Theme> = {
     light: tokens("#ece6ff", "#ffffff", "#17112e", "#4a4169", "#d0c5f6", "#5a2be0", "#ffffff", { highlight: ["#c8f560", "#17112e"] }),
     dark: tokens("#130c30", "#20164e", "#f0ebff", "#b8aede", "#382a78", "#b39dff", "#120b2a", { highlight: ["#c8f560", "#130c30"], cover: ["#5426d6", "#ffffff"] }),
   },
+  // The page a project is explained on: nothing to notice but the words, the code and the links.
+  plain: {
+    id: "plain",
+    name: "Workbench",
+    mood: "crisp",
+    feel: "plain, hands-on",
+    description: "white page, grey code boxes, link blue; technical, hands-on, tinkering",
+    look: "white page, light grey boxes, link blue",
+    fonts: "modern",
+    formality: 0.8,
+    chart: "flat",
+    hero: "wash",
+    form: { ground: "plain", cover: "open", align: "start", column: "stack", headings: "underline", cards: "outline", quote: "bar", table: "box", marker: "dot", pace: "close", plot: "page" },
+    keywords: /\b(readme|install\w*|npm|usage|api|cli|config\w*|repository|functions?|library|git|sdk|compile\w*|typescript|javascript|python|packages?|modules?|plugins?|options?|changelog|release notes|contributing|documentation|docs|commits?|patch|debug\w*)\b/gi,
+    light: tokens("#ffffff", "#f5f7f9", "#1c2127", "#474e57", "#d6dbe1", "#0b5cc2", "#ffffff"),
+    dark: tokens("#0f1318", "#181d24", "#e6eaef", "#adb6c1", "#2d353f", "#6cb0ff", "#06121f"),
+  },
   // An instrument panel: corner ticks, a dot matrix, figures in line.
   terminal: {
     id: "terminal",
@@ -269,7 +287,7 @@ export const themes: Record<PaletteId, Theme> = {
     chart: "flat",
     hero: "ink",
     form: { ground: "dots", cover: "ticks", align: "start", column: "aside", headings: "index", cards: "ticks", quote: "bar", table: "ruled", marker: "square", pace: "close", plot: "page" },
-    keywords: /\b(install|npm|api|cli|usage|config\w*|repository|function|library|docker|git|sdk|endpoint|compile|typescript|python|server|deploy\w*)\b/gi,
+    keywords: /\b(servers?|deploy\w*|docker|kubernetes|clusters?|endpoints?|latency|throughput|benchmarks?|gpu|cpu|telemetry|monitor\w*|metrics|uptime|inference|firmware|drivers?|kernel)\b/gi,
     light: tokens("#e8edef", "#f7fafa", "#0b1a20", "#33454d", "#b9c7cd", "#0a6661", "#ffffff", { highlight: ["#ffb000", "#0b1a20"] }),
     dark: tokens("#0a1114", "#131f24", "#e2ecef", "#9db1ba", "#273a43", "#45dcc2", "#04201b", { highlight: ["#ffb000", "#0a1114"] }),
   },
@@ -300,7 +318,7 @@ export const themes: Record<PaletteId, Theme> = {
     look: "aged parchment, oxblood rubrics, ruled title page",
     fonts: "scholarly",
     formality: 1,
-    chart: "linework",
+    chart: "flat",
     hero: "wash",
     form: { ground: "fibre", cover: "title-page", align: "centre", column: "book", headings: "pilcrow", cards: "catalogue", quote: "centred", table: "ruled", marker: "diamond", pace: "even", plot: "page", initial: true },
     keywords: /\b(research|study|abstract|hypothesis|methodology|findings|literature|thesis|theorem|proof|citation|journal|university|experiment)\b/gi,
@@ -501,15 +519,15 @@ export const themes: Record<PaletteId, Theme> = {
     name: "Hacker",
     mood: "after-dark",
     feel: "raw, retro",
-    description: "black screen, phosphor green, monospace; raw, geeky, retro hacker",
+    description: "black screen, phosphor green; rebellious, underground, eighties arcade",
     look: "black screen, phosphor green, amber",
     fonts: "phosphor",
     formality: 1,
-    chart: "linework",
+    chart: "flat",
     hero: "wash",
     night: true,
     form: { ground: "scanlines", cover: "prompt", align: "start", column: "stack", headings: "hash", cards: "ascii", quote: "prompt", table: "dashed", marker: "caret", pace: "close", plot: "page" },
-    keywords: /\b(changelog|release notes|patch|exploit|vulnerabilit\w+|cve|payload|shell|kernel|stack trace|commit|binary|ctf|debug\w*)\b/gi,
+    keywords: /\b(exploits?|vulnerabilit\w+|cve|payload|shellcode|malware|ctf|hack(?:ers?|ing|ed)|reverse[- ]engineer\w*|disassembl\w+|phreak\w*|arcade|8-bit)\b/gi,
     light: tokens("#07140b", "#0e2214", "#d6fbd0", "#98c493", "#28502f", "#5cf25c", "#021002", { highlight: ["#ffb000", "#07140b"] }),
     dark: tokens("#020602", "#0a140a", "#cdf5c6", "#8bb385", "#1f3a20", "#5cf25c", "#021002", { highlight: ["#ffb000", "#020602"] }),
   },
@@ -568,7 +586,7 @@ export const fontPairings: Record<FontPairingId, FontPairing> = {
     mono: MONO,
     google: ["Inter+Tight:wght@500..800", "Inter:wght@400..700", MONO_GOOGLE],
     headingWeight: 680,
-    tracking: -0.03,
+    tracking: -0.02,
   },
   technical: {
     id: "technical",
@@ -916,7 +934,7 @@ export function matchTheme(text: string, stats: { codeBlocks: number; tables: nu
   for (const theme of themeList) {
     let score = ((text.match(theme.keywords) ?? []).length / words) * 100
     // Code and tables hint at a genre, but only words can confirm it.
-    if (theme.id === "terminal") score += Math.min(3, stats.codeBlocks * 0.75)
+    if (theme.id === "plain") score += Math.min(3, stats.codeBlocks * 0.75)
     if (theme.id === "ocean" && score > 0) score += Math.min(0.6, stats.tables * 0.15)
     if (score > bestScore) [best, bestScore] = [theme.id, score]
   }

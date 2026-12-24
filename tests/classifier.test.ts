@@ -38,7 +38,7 @@ describe("judgeDocument", () => {
     const question = seen[0].questions.theme
     expect(question.type).toBe("choice")
     expect(question.type === "choice" && question.instructions).toContain("same feeling")
-    expect(Object.keys(question.criteria)).toHaveLength(21)
+    expect(Object.keys(question.criteria)).toHaveLength(22)
     expect((question.criteria as Record<string, string>).ocean).toBe("Boardroom: cool blue and amber; confident, polished, prosperous")
   })
 
@@ -65,5 +65,9 @@ describe("matchTheme", () => {
     expect(matchTheme("The parties agree that this agreement shall be governed by the law of the court named in clause 4.", none)).toBe("chambers")
     expect(matchTheme("Photographing the city at night: dusk, neon and the dark sky full of stars.", none)).toBe("midnight")
     expect(matchTheme("Hello there, this says nothing in particular.", none)).toBeNull()
+    // How to install and use a package is an ordinary page, however much code is on it; a screen of phosphor is for those who break in.
+    expect(matchTheme("Install the package with npm. The library exports one function; see the config options and the changelog.", { codeBlocks: 6, tables: 1 })).toBe("plain")
+    expect(matchTheme("Release notes: a patch for the debug shell and two commits to the kernel module.", none)).toBe("plain")
+    expect(matchTheme("How the hackers got in: one exploit, a payload in shellcode and a CVE nobody had read.", none)).toBe("console")
   })
 })

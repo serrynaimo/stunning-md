@@ -113,18 +113,14 @@
     radial-gradient(56rem 46rem at -8% 100rem, color-mix(in oklab, var(--primary) 14%, transparent), transparent 68%);
   background-size: 38.75rem, 25.625rem, 100% 150rem, 100% 150rem;
 }
-/* The lines are drawn over the page, text and all, as they are on a tube. */
+/* The lines lie behind the text: drawn over it, they cut large letters into strips. Every fourth
+   pixel, so that they stay even on a screen scaled by a quarter, a half or three quarters. */
 .smd-turn[data-ground="scanlines"] {
-  background-image: radial-gradient(70rem 50rem at 50% 12rem, color-mix(in oklab, var(--primary) 9%, transparent), transparent 75%);
-  background-repeat: no-repeat;
-}
-.smd-turn[data-ground="scanlines"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.17) 0 1px, transparent 1px 3px);
+  background-image:
+    linear-gradient(rgb(0 0 0 / 0.24) 50%, transparent 50%),
+    radial-gradient(70rem 50rem at 50% 12rem, color-mix(in oklab, var(--primary) 9%, transparent), transparent 75%);
+  background-size: 100% 4px, auto;
+  background-repeat: repeat, no-repeat;
 }
 
 /* --- Column --------------------------------------------------------------------- */
@@ -195,6 +191,18 @@
   content: "";
   inset: auto;
   background: none;
+}
+
+/* The head of a page like any other: a shade off the white, and a line under it. */
+.smd-hero[data-cover="open"] {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+.smd-hero[data-cover="open"]::before {
+  content: none;
+}
+.smd-hero[data-cover="open"] .smd-hero-inner {
+  padding-block: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem);
 }
 
 /* A letter: the postmark in the corner, the greeting in italics. */
@@ -817,6 +825,18 @@
   flex: none;
 }
 
+.smd-turn[data-headings="underline"] .smd-h2[data-dressed] {
+  padding-bottom: 0.32em;
+  border-bottom: 1px solid var(--border);
+}
+.smd-turn[data-headings="underline"] .smd-stack > .smd-h2[data-dressed] {
+  max-width: none;
+}
+/* The line under each heading divides the page already. */
+.smd-turn[data-headings="underline"] .smd-section + .smd-section[data-tone="plain"]:not([data-layout="fullbleed"]) {
+  border-top-color: transparent;
+}
+
 .smd-turn[data-headings="rule"] .smd-h2[data-dressed]::before {
   content: "";
   display: block;
@@ -1069,6 +1089,15 @@
 }
 
 /* --- Cards ------------------------------------------------------------------------- */
+
+/* A thin box, and no number: they are points, not steps. */
+.smd-turn[data-cards="outline"] .smd-card {
+  background: none;
+  border-radius: var(--radius);
+}
+.smd-turn[data-cards="outline"] .smd-card-index {
+  display: none;
+}
 
 /* Nothing but a rule above. */
 .smd-turn[data-cards="rule"] .smd-card {
@@ -1529,8 +1558,12 @@
   border-radius: 0;
   background: var(--foreground);
 }
+/* Figures as large as their box has room for. */
+.smd-turn[data-cards="block"] .smd-stats > div {
+  container-type: inline-size;
+}
 .smd-turn[data-cards="block"] .smd-stats dd {
-  font-size: clamp(2.75rem, 2rem + 3vw, 5rem);
+  font-size: min(clamp(2.75rem, 2rem + 3vw, 5rem), 25cqi);
 }
 
 /* The board above the counter. */
@@ -1703,8 +1736,10 @@
   content: ">";
   position: absolute;
   left: 0;
-  top: -0.05em;
-  font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem);
+  top: 0;
+  /* On the quotation's first line, so set like it. */
+  font-size: clamp(1.125rem, 0.95rem + 0.9vw, 1.5rem);
+  line-height: 1.25;
   font-weight: 600;
   color: var(--smd-highlight);
 }

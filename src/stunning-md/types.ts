@@ -155,6 +155,7 @@ export type PaletteId =
   | "forest"
   | "sunset"
   | "violet"
+  | "plain"
   | "terminal"
   | "chambers"
   | "academia"

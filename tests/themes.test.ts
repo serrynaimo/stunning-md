@@ -90,7 +90,7 @@ it("every theme names a typeface pairing, belongs to a mood, and tells the class
     expect(theme.description, theme.id).toMatch(/^[^;]+; [^;,]+, [^;,]+, [^;]+$/)
   }
   // Latency grows with the total length of what the classifier reads.
-  expect(themeList.reduce((sum, theme) => sum + describeTheme(theme).length, 0)).toBeLessThan(1650)
+  expect(themeList.reduce((sum, theme) => sum + describeTheme(theme).length, 0)).toBeLessThan(1720)
   for (const mood of themeMoods) expect(themeList.filter((theme) => theme.mood === mood.id).length, mood.id).toBeGreaterThanOrEqual(2)
 })
 

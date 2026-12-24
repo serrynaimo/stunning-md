@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.1
+
+### Added
+
+- **Workbench** (`plain`): a white page with light grey boxes and blue links, for a README or any page that is mostly words and code. Such pages all used to become Hacker with a classifier, or Control Room without one.
+- Demo: `?blank` in the address opens an empty page to chat into.
+
+### Changed
+
+- **Charts wear their theme's colours.** Only the first colour used to come from the theme; the others were whatever stood furthest apart, so Candlelight had bright blue bars and Velvet green ones. Every theme now has a palette of its own (`theme/series.ts`), still checked for colour-blind readers. Charts in Old Library and Hacker are in colour instead of ink alone.
+- Hacker's description no longer draws every page with code on it, and without a classifier Control Room and Hacker go by narrower keywords.
+
+### Fixed
+
+- Hacker: the scan lines lay over the text and cut large letters into strips; they are behind it now, and even on a scaled display. A quotation's prompt is on the line of its first words.
+- In themes with a narrow headline face, the title in the bar, list numbers and timeline titles were set too small.
+- Stark: the second series of a bar chart could hardly be seen. The first is solid now, the second a clear outline.
+- Billboard: a long headline figure was cut off at the edge of its box.
+
 ## 0.3.0
 
 Every page looks different after this update. Theme ids, props and documents with a `theme:` of their own work as before. Two exports, `themeTopics` and `ThemeTopic`, and one option, `themeHint`, are gone: see Removed.

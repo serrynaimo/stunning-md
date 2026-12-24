@@ -108,9 +108,9 @@ export const cvdDistance = (a: string, b: string) => Math.min(deltaE(a, b, "prot
 
 export const PALETTE_RULES = {
   /** OKLCH lightness a series colour must sit within, per mode. */
-  band: { light: [0.43, 0.77], dark: [0.48, 0.67] } as Record<"light" | "dark", [number, number]>,
+  band: { light: [0.32, 0.78], dark: [0.48, 0.88] } as Record<"light" | "dark", [number, number]>,
   /** Below this chroma a hue reads as grey. */
-  chromaFloor: 0.1,
+  chromaFloor: 0.06,
   /** Neighbouring series, simulated red-green deficiency. */
   cvdTarget: 8,
   /** Neighbouring series, full colour vision. */

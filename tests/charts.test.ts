@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { chartThemeFor, seriesColors } from "@/stunning-md/theme/chart"
+import { chartThemeFor } from "@/stunning-md/theme/chart"
+import { chartSeries } from "@/stunning-md/theme/series"
 import { checkPalette, toOklch } from "@/stunning-md/theme/color"
 import { plotGround, schemeOf, themeChoice, themeList } from "@/stunning-md/theme/themes"
 
@@ -13,7 +14,7 @@ describe("chart colours follow the page theme", () => {
       // As they are drawn: on the page or on a panel, light or dark.
       const ground = plotGround(theme.id, mode)
       const scheme = schemeOf(theme.id, mode)
-      const palette = seriesColors(tokens.accent, ground, scheme)
+      const palette = chartSeries[theme.id][mode]
       const report = checkPalette(palette, scheme, ground)
       expect(palette).toHaveLength(8)
       expect(new Set(palette).size).toBe(8)
@@ -29,7 +30,7 @@ describe("chart colours follow the page theme", () => {
   )
 
   it("gives different themes different charts", () => {
-    const leads = new Set(themeList.map((theme) => seriesColors(theme.light.accent, plotGround(theme.id, "light"), schemeOf(theme.id, "light")).join()))
+    const leads = new Set(themeList.map((theme) => chartSeries[theme.id].light.join()))
     expect(leads.size).toBeGreaterThanOrEqual(themeList.length - 1)
     const ink = chartThemeFor(themeChoice("ink"))
     const citrus = chartThemeFor(themeChoice("citrus"))

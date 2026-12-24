@@ -1,4 +1,4 @@
-import type { Chat, ChatMessage } from "@/stunning-md"
+import { ASIDE, type Chat, type ChatMessage } from "@/stunning-md"
 
 /**
  * A chat that survives the page being put to sleep, for a host that runs Hermes
@@ -34,7 +34,7 @@ const ASK_EVERY = 2000
 
 export type StoredRun = { id: string; request: string; started: number }
 export type RunState = { status: string; output?: string; error?: string }
-type RunEvent = { event?: string; delta?: unknown; output?: unknown; error?: unknown }
+type RunEvent = { event?: string; delta?: unknown; text?: unknown; already_streamed?: unknown; output?: unknown; error?: unknown }
 
 const ENDED = new Set(["completed", "failed", "cancelled", "interrupted"])
 const AS_JSON = { "content-type": "application/json" }
@@ -224,7 +224,7 @@ function openTag(text: string): number {
   return text.length
 }
 
-async function* turn(messages: ChatMessage[], signal?: AbortSignal): AsyncGenerator<string> {
+async function* turn(messages: ChatMessage[], signal?: AbortSignal): AsyncGenerator<string | typeof ASIDE> {
   const instructions = messages.find((message) => message.role === "system")?.content
   const input = messages.filter((message) => message.role !== "system")
   const request = input.at(-1)?.content ?? ""
@@ -243,6 +243,8 @@ async function* turn(messages: ChatMessage[], signal?: AbortSignal): AsyncGenera
 
   let said = ""
   let held = ""
+  // How much had been said at the last remark.
+  let remarked = 0
   let end: RunState | null = null
   try {
     try {
@@ -255,6 +257,19 @@ async function* turn(messages: ChatMessage[], signal?: AbortSignal): AsyncGenera
           held = held.slice(cut)
           await arrived(ready, signal)
           if (ready) yield ready
+        } else if (event.event === "message.interim" || event.event === "tool.started") {
+          // What was said just before a tool is used is a remark, not the answer. Hermes names it in
+          // an event of its own on some runs only; that the tool starts, it says on all of them.
+          const streamed = said.slice(remarked).trim() !== ""
+          // A model that keeps such remarks apart does not stream them: then the text is only here.
+          const text = !streamed && typeof event.text === "string" && event.already_streamed !== true ? event.text.trim() : ""
+          if (!streamed && !text) continue
+          const rest = withMedia(streamed ? held : `\n\n${text}\n\n`)
+          held = ""
+          remarked = said.length
+          await arrived(rest, signal)
+          if (rest) yield rest
+          yield ASIDE
         } else if (event.event?.startsWith("run.") && ENDED.has(event.event.slice(4))) {
           end = { status: event.event.slice(4), output: typeof event.output === "string" ? event.output : undefined, error: typeof event.error === "string" ? event.error : undefined }
           break

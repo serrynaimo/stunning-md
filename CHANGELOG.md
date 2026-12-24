@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
+
+Every page looks different after this update. Theme ids, props and documents with a `theme:` of their own work as before. Two exports, `themeTopics` and `ThemeTopic`, and one option, `themeHint`, are gone: see Removed.
 
 ### Changed
 
@@ -10,7 +12,7 @@
 - **A title is sized by its length.** It was set at one size however long it was, so a long one filled the first screen. It now gets smaller as it gets longer, filling two to four lines of whatever column the theme gives it, and its longest word always fits on a line. Section headings shrink too once they are long.
 - Four cards are laid out two by two, and text without a heading starts where the title does.
 - The faces of the `rounded`, `gazette` and `poster` pairings.
-- **Themes are chosen by look and feel, not by subject.** The classifier is told each theme's colours, type and mood, and asked which has the feeling of the page: a page on mulled wine can be `rose`, one on smoked brisket `espresso`. A theme is accepted from a probability of 0.15, since moods overlap and the votes are spread. Keywords no longer add to the classifier's vote; they still choose the theme where there is no classifier, or where no theme stands out.
+- **Themes are chosen by look and feel, not by subject.** The classifier is told each theme's name, colours, type and mood, and asked which has the feeling of the page: a page on mulled wine can be `rose`, one on smoked brisket `espresso`. A theme is accepted from a probability of 0.15, since moods overlap and the votes are spread. Keywords no longer add to the classifier's vote; they still choose the theme where there is no classifier, or where no theme stands out.
 - A `choice` question to the classifier can carry `instructions`.
 - `CHAT_INSTRUCTIONS` asks for long-form answers where the subject allows it, with a simple question still answered in a paragraph or two, and says how a picture is written.
 - A link to an image file on a line of its own is shown as the picture; if the file cannot be loaded, it is a link again.

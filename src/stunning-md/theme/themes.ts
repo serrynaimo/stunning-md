@@ -51,13 +51,14 @@ export type Theme = {
   /** The family of subjects it belongs to. */
   topic: ThemeTopic
   /**
-   * The kinds of document this theme suits — and all the classifier reads when
-   * choosing one. Name subjects, not moods: measured against documents of known
-   * subject, subjects alone choose better, and in half the time, than subjects
-   * with colours and typefaces beside them.
+   * How it looks and feels: its colours, its type, then its mood in a few words —
+   * and all the classifier reads when choosing one. Name no subjects: a theme is
+   * picked for its atmosphere, so mulled wine can be `rose` and a smoked brisket
+   * `espresso`. Words that describe plain writing ("precise", "formal") draw in
+   * every matter-of-fact page; prefer ones that describe a place or a feeling.
    */
   description: string
-  /** Its key colours in a few plain words, for people reading the list. */
+  /** Its key colours in a few plain words, for people reading the list; the classifier does not see it. */
   look: string
   /** Typography used unless the caller picks another. */
   fonts: FontPairingId
@@ -99,7 +100,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "paper",
     name: "Paper",
     topic: "writing",
-    description: "essays, short stories, fiction, memoir, opinion, local history",
+    description: "warm cream and terracotta, bookish serif; intimate, gentle, nostalgic",
     look: "cream paper, terracotta accent",
     fonts: "editorial",
     formality: 0.5,
@@ -113,7 +114,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "ink",
     name: "Ink",
     topic: "writing",
-    description: "meeting notes, memos, minutes, plain lists",
+    description: "stark black and white; silent, mournful, austere, modernist, future",
     look: "white page, black cover, no colour",
     fonts: "modern",
     formality: 0.7,
@@ -127,7 +128,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "ocean",
     name: "Ocean",
     topic: "official",
-    description: "business reports, finance, sales, strategy, investors",
+    description: "cool blue and amber; confident, polished, successful",
     look: "cool white, corporate blue cover, amber",
     fonts: "modern",
     formality: 0.6,
@@ -141,7 +142,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "forest",
     name: "Forest",
     topic: "wellbeing",
-    description: "nature, environment, outdoors, gardening, biology",
+    description: "sage and deep green; fresh, earthy, peaceful",
     look: "sage green page, deep forest green",
     fonts: "friendly",
     formality: 0.35,
@@ -155,7 +156,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "sunset",
     name: "Sunset",
     topic: "lifestyle",
-    description: "travel journals, itineraries, destinations, city guides",
+    description: "apricot and burnt orange, elegant serif; sun-warmed, adventurous, carefree",
     look: "apricot page, burnt orange cover",
     fonts: "elegant",
     formality: 0.4,
@@ -169,7 +170,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "violet",
     name: "Violet",
     topic: "technology",
-    description: "tech products, startups, AI, launches, pricing pages",
+    description: "vivid purple and lime; bold, upbeat, futuristic",
     look: "lavender page, vivid purple cover, lime",
     fonts: "friendly",
     formality: 0.25,
@@ -183,7 +184,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "terminal",
     name: "Terminal",
     topic: "technology",
-    description: "software docs, READMEs, API and developer guides, framework comparisons",
+    description: "cool grey, dark slate, teal; crisp, cerebral, machine-like",
     look: "cool grey, dark slate cover, teal, amber",
     fonts: "technical",
     formality: 0.6,
@@ -197,7 +198,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "chambers",
     name: "Chambers",
     topic: "official",
-    description: "legal documents, contracts, policy, regulation",
+    description: "ivory, navy and gold, classic serif; stately, ceremonial, prestigious",
     look: "ivory, navy cover, gold",
     fonts: "classic",
     formality: 0.9,
@@ -211,7 +212,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "academia",
     name: "Academia",
     topic: "official",
-    description: "scholarly papers, research, theses, lecture notes, science explainers",
+    description: "parchment and oxblood, old-style serif; learned, antique, contemplative",
     look: "parchment, oxblood red",
     fonts: "scholarly",
     formality: 0.9,
@@ -225,7 +226,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "blueprint",
     name: "Blueprint",
     topic: "technology",
-    description: "engineering specs, architecture, hardware, proposals",
+    description: "drafting blue, cobalt, marker yellow; inventive, structured, engineered",
     look: "pale drafting blue, cobalt cover, marker yellow",
     fonts: "geometric",
     formality: 0.8,
@@ -239,7 +240,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "midnight",
     name: "Midnight",
     topic: "culture",
-    description: "night-time, space, astronomy, science fiction, games, nightlife",
+    description: "deep indigo, neon cyan and magenta; mysterious, nocturnal, cosmic",
     look: "periwinkle, deep indigo cover, electric cyan, magenta",
     fonts: "geometric",
     formality: 0.4,
@@ -253,7 +254,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "rose",
     name: "Rose",
     topic: "lifestyle",
-    description: "weddings, beauty, skincare, fashion, celebrations",
+    description: "blush pink and wine red, fine serif; romantic, cosy, festive, tender",
     look: "blush pink page, deep rose",
     fonts: "luxe",
     formality: 0.3,
@@ -267,7 +268,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "sand",
     name: "Sand",
     topic: "lifestyle",
-    description: "interiors, craft, slow living, quiet luxury",
+    description: "stone beige and olive, fine serif; serene, tidy, understated luxury",
     look: "stone beige, muted olive",
     fonts: "luxe",
     formality: 0.7,
@@ -281,7 +282,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "citrus",
     name: "Citrus",
     topic: "culture",
-    description: "children, schools, community events, playful guides",
+    description: "sunny yellow and orange, round letters; playful, cheerful, childlike",
     look: "sunny yellow page, bold orange cover",
     fonts: "rounded",
     formality: 0.05,
@@ -295,7 +296,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "crimson",
     name: "Crimson",
     topic: "official",
-    description: "news, journalism, press releases, politics",
+    description: "white newsprint, bold red; urgent, dramatic, tense",
     look: "newsprint white, red masthead",
     fonts: "gazette",
     formality: 0.85,
@@ -309,7 +310,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "slate",
     name: "Slate",
     topic: "official",
-    description: "operations manuals, industrial reports, safety procedures",
+    description: "steel grey, safety orange, sturdy slab; rugged, heavy-duty, industrial",
     look: "steel grey, safety orange cover, hazard yellow",
     fonts: "slab",
     formality: 0.75,
@@ -323,7 +324,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "lagoon",
     name: "Lagoon",
     topic: "wellbeing",
-    description: "healthcare, medicine, patient information, fitness, wellbeing",
+    description: "aqua, teal and coral; airy, soothing, refreshing",
     look: "aqua page, calm teal, coral",
     fonts: "modern",
     formality: 0.45,
@@ -337,7 +338,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "plum",
     name: "Plum",
     topic: "culture",
-    description: "arts, music, theatre, film, exhibitions",
+    description: "mauve, deep plum and gold; theatrical, opulent, sensual",
     look: "orchid mauve page, deep plum cover, gold",
     fonts: "elegant",
     formality: 0.5,
@@ -351,7 +352,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "poster",
     name: "Poster",
     topic: "culture",
-    description: "sports, tournaments, events, bold announcements, manifestos",
+    description: "huge headlines, electric blue, neon yellow; loud, athletic, defiant",
     look: "stark black and white, electric blue block, neon yellow",
     fonts: "poster",
     formality: 1,
@@ -365,7 +366,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "espresso",
     name: "Espresso",
     topic: "lifestyle",
-    description: "food, recipes, coffee, restaurants, small makers",
+    description: "dark roasted brown and caramel, slab serif; rustic, hearty, savoury",
     look: "latte page, dark roast cover, caramel",
     fonts: "slab",
     formality: 0.5,
@@ -379,7 +380,7 @@ export const themes: Record<PaletteId, Theme> = {
     id: "console",
     name: "Console",
     topic: "technology",
-    description: "changelogs, release notes, incident reports, security write-ups, logs",
+    description: "black screen, phosphor green, monospace; raw, terse, retro hacker",
     look: "black screen, phosphor green, amber",
     fonts: "mono",
     formality: 0.95,
@@ -577,7 +578,7 @@ export function googleFontsUrl(pairing: FontPairing): string {
 }
 
 /**
- * What the classifier reads when choosing a theme: the subjects it suits, and
+ * What the classifier reads when choosing a theme: its look and feel, and
  * nothing else. Kept terse on purpose — classifier latency grows with every
  * character here, across every theme.
  */

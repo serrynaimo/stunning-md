@@ -259,12 +259,12 @@ Readers stay in control. A three-position switch in the top bar moves between th
 2. **Measure** — each image is loaded in the browser to learn its natural size. An image that cannot be measured is never promoted to a hero or full-screen layout.
 3. **Plan** — `planDocument` turns tree + image sizes into a `DocumentPlan`. It is a pure function: the same input always gives the same plan, and every section records the `reason` for its layout.
 4. **Judge** *(optional)* — `judgeDocument` asks the classifier a handful of questions and each answer is fed back into the plan as it lands:
-   - which theme suits the content — each option tells the classifier the subjects the theme is for;
+   - which theme suits the content — each option tells the classifier how the theme looks and feels, and it picks the one with the mood of the page;
    - whether a table's numbers are measurements to compare or reference values to look up;
    - whether rows are parts of a whole (donut) or independent (bar);
    - whether the leading image is fit to be the hero.
 
-The document's own vocabulary counts as evidence too: when the classifier is torn between themes, keywords in the text settle it, but they cannot overturn a classifier that is sure. Without a classifier, the theme is chosen from those keywords alone.
+With a classifier, themes go by mood rather than by subject: a page on mulled wine can be `rose` and one on smoked brisket `espresso`, though both are recipes. Without a classifier, or when no theme stands out, the theme is chosen from the keywords in the text, which can only tell its subject.
 
 While this happens the page shows a loader, with the document already laid out beneath it. Questions are asked top-down and all at once — nothing waits for scrolling. The loader lifts as soon as the theme and its fonts are in and no unanswered question concerns a block in the first two screens, so what the reader sees does not move; answers for tables further down are applied as they arrive. `maxWaitMs` caps the wait.
 
@@ -287,7 +287,7 @@ Charts follow the theme too:
 - **Colours** — each theme's series colours are grown from its accent. The accent leads; every further colour is the candidate that stays furthest from those before it, at the accent's own intensity, so a muted theme gets muted charts and a vivid one vivid charts. Every palette must keep neighbouring series apart for readers with red-green colour-vision deficiency as well as full colour vision, sit inside a legible lightness band, and hold 3:1 contrast against the page — a unit test enforces this for all 21 themes in both modes.
 - **Drawing style** — each theme names one of four chart styles: `linework` (monochrome ink with dashes and hatching, monospaced labels), `instrument` (rounded, saturated marks on a dotted grid), `soft` (gradients and depth) or `flat` (plain solid colour).
 
-Themes are defined in `src/stunning-md/theme/themes.ts`, and fall into six families by subject — writing, business and official, technology, places and lifestyle, nature and health, culture and play — which is how the picker arranges them. A theme's `description`, the subjects it suits, is all the classifier reads when choosing, so adding a theme means adding one entry there. Name subjects, not moods or colours, and keep it short: on a set of documents of known subject, subjects alone picked a fitting theme more often than subjects with colours and typefaces beside them, in half the time — classifier latency grows with the total length of these strings.
+Themes are defined in `src/stunning-md/theme/themes.ts`, and fall into six families by subject — writing, business and official, technology, places and lifestyle, nature and health, culture and play — which is how the picker arranges them. A theme's `description` — its colours, its type and its mood in a few words — is all the classifier reads when choosing, so adding a theme means adding one entry there. Name no subjects, and prefer words for a place or a feeling: ones that describe plain writing, such as "precise" or "formal", draw in every matter-of-fact page. Keep it short — classifier latency grows with the total length of these strings.
 
 Themes are applied as CSS variables scoped to the component, so the page around it is unaffected.
 
